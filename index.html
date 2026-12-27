@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#101a1a"/>
+<title>Kurdistan Life | ژیانی کوردستان</title>
+<link rel="icon" type="image/svg+xml" href="/icon.svg"/>
+</head>
+<body>
+<div id="game" aria-label="3D Sulaymaniyah driving simulator"></div>
+<div id="hud" hidden>
+  <header class="top">
+    <div class="wordmark"><span class="flag"><i></i><i></i><i></i><b>✹</b></span><span>KURDISTAN <strong>LIFE</strong><small data-i="city">SULAYMANIYAH</small></span></div>
+    <div class="toolbar"><button id="camera" title="Change camera (C)" aria-label="Change camera">◉ <span data-i="camera">Camera</span></button><button id="weather" title="Change weather" aria-label="Change weather">☀</button><button id="audio" title="Toggle engine audio" aria-label="Toggle engine audio">♪</button><button id="language" aria-label="Change language">کوردی</button><button id="pause" title="Pause game" aria-label="Pause game">Ⅱ</button></div>
+  </header>
+  <div class="place"><span class="live-dot"></span><strong id="street">SALIM STREET</strong><small id="clock">16:30</small><span id="weatherText">Clear</span></div>
+  <aside class="map-panel"><div class="map-head"><span data-i="map">MINIMAP</span><span id="north">N</span></div><canvas id="minimap" width="240" height="240" aria-label="Map of nearby roads"></canvas><div class="map-footer"><span id="mapDist">200 m</span><button id="mapZoom" aria-label="Zoom map">⊕</button></div></aside>
+  <div class="mission"><div class="eyebrow"><span class="live-dot amber"></span><span data-i="mission">CURRENT JOB</span></div><h2 id="missionTitle">Free drive</h2><p id="missionDesc">Explore Sulaymaniyah at your own pace.</p><div id="routeInfo" hidden><strong id="distance">0 m</strong><span id="reward"></span></div><button id="job" class="action" data-i="startJob">Start delivery ↗</button></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <div class="bottom">
+    <section class="dashboard"><div class="speed"><span id="speed">0</span><div><strong>KM/H</strong><span id="gear">D</span></div></div><div class="meter"><span id="speedBar"></span></div><div class="stat"><span data-i="fuel">FUEL</span><div class="fuel-bar"><span id="fuelBar"></span></div><b id="fuelText">100%</b></div><div class="stat money"><span data-i="balance">BALANCE</span><b id="money">250,000 IQD</b></div></section>
+    <div class="keyboard-hint"><b>W A S D</b> <span data-i="drive">Drive</span>　<b>C</b> <span data-i="camera">Camera</span>　<b>R</b> <span data-i="reset">Reset</span><br><span data-i="drag">Drag the screen to look around</span></div>
+    <div class="touch steer"><button data-control="left" aria-label="Steer left">‹</button><button data-control="right" aria-label="Steer right">›</button></div>
+    <div class="touch pedals"><button data-control="brake" aria-label="Brake or reverse"><span>↓</span><small data-i="brake">BRAKE</small></button><button data-control="gas" aria-label="Accelerate"><span>↑</span><small data-i="gas">GAS</small></button></div>
+    <div class="utilities"><button id="reset" title="Reset vehicle" aria-label="Reset vehicle">↻</button><button id="refuel" title="Refuel" aria-label="Refuel">⛽</button></div>
+  </div>
+  <a class="attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+</div>
+<div id="menu" class="overlay">
+  <div class="intro">
+    <div class="brandline"><span class="flag"><i></i><i></i><i></i><b>✹</b></span><span data-i="city">SULAYMANIYAH</span></div>
+    <h1>KURDISTAN<br/><em>LIFE</em></h1>
+    <div class="kurdish">ژیانی کوردستان</div>
+    <p data-i="intro">The streets are yours. Explore the heart of Sulaymaniyah, take on deliveries and drive through a city shaped by real roads.</p>
+    <div class="menu-actions"><button id="play" class="primary" disabled><span id="playText">Loading city…</span><span>↗</span></button><button id="menuLanguage" class="secondary">کوردی</button></div>
+    <div class="intro-footer"><span data-i="edition">FIRST PLAYABLE EDITION</span><span>v0.1</span></div>
+    <p id="startError" role="alert" hidden></p>
+  </div>
+  <div class="menu-location"><span class="live-dot"></span><div><strong data-i="cityTitle">Sulaymaniyah, Kurdistan</strong><small data-i="mapSource">Real road layout · simulated city</small></div></div>
+</div>
+<div id="pauseMenu" class="overlay paused" hidden><div class="pause-card"><div class="eyebrow">KURDISTAN LIFE</div><h2 data-i="paused">Paused</h2><button id="resume" class="primary" data-i="resume">Resume driving</button><button id="quality" class="secondary">Graphics: balanced</button><button id="resetPause" class="secondary" data-i="reset">Reset vehicle</button><button id="menuBack" class="secondary" data-i="mainMenu">Main menu</button></div></div>
+<script type="module" src="/src/main.js"></script>
+</body></html>

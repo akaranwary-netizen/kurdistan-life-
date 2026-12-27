@@ -1,0 +1,19 @@
+{
+  "name": "kurdistan-life",
+  "version": "0.1.0",
+  "description": "Kurdistan Life — a browser driving prototype in central Sulaymaniyah",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "three": "0.170.0",
+    "vite": "6.1.0"
+  },
+  "private": true
+}
