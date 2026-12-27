@@ -17,20 +17,44 @@ export function makeCar(color=0x316b9b,detail=true){
  box(.51,.15,.075,side*.6,.79,-2.2,headlight,body);box(.53,.16,.074,side*.6,.78,2.2,taillight,body);if(detail){box(.22,.12,.3,side*.97,1.14,-.7,m,body);box(.03,.07,.27,side*.935,.94,.25,chrome,body);box(.031,.07,.26,side*.935,.94,1.04,chrome,body);box(.035,.49,.09,side*.75,1.19,.17,m,body)}}
  const shadow=new T.Mesh(new T.PlaneGeometry(2.6,5.2),new T.MeshBasicMaterial({map:getShadow(),transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.075;group.add(shadow);group.userData={wheels,body,taillight};return group
 }
+
+export function detailedCar(template,color,detail=true){
+ if(!template)return makeCar(color,detail);
+ const group=new T.Group(),root=template.clone(true),body=new T.Group();
+ group.add(body);body.add(root);
+ // The CC0 GLB faces +Z; our simulator faces -Z.
+ root.rotation.y=Math.PI;
+ let box=new T.Box3().setFromObject(root),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3());
+ const scale=4.67/size.z;root.scale.setScalar(scale);root.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
+ const materialCache=new Map();root.traverse(o=>{if(o.isMesh){
+  const old=o.material;let m=materialCache.get(old);if(!m){m=old.clone();m.color.set(detail?0xf1f4f6:color);m.envMapIntensity=detail?1.35:.8;m.roughness=1;m.metalness=1;materialCache.set(old,m)}
+  o.material=m;o.castShadow=true;o.receiveShadow=true
+ }});
+ const steer=[root.getObjectByName('FrontLeftSteer'),root.getObjectByName('FrontRightSteer')].filter(Boolean);
+ const wheels=['FrontLeftWheel','FrontRightWheel','RearLeftWheel','RearRightWheel'].map(n=>root.getObjectByName(n)).filter(Boolean);
+ const shadow=new T.Mesh(new T.PlaneGeometry(3.45,5.7),new T.MeshBasicMaterial({map:getShadow(),transparent:true,opacity:.95,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.091;group.add(shadow);
+ group.userData={body,wheels,steer,detailed:true};
+ return group;
+}
+function animateWheels(model,dt,speed,steer=0){const d=model.userData;
+ if(d.detailed){for(const pivot of d.steer)pivot.rotation.y=-steer*.44;for(const wheel of d.wheels)wheel.rotation.x+=speed*dt/.34;}
+ else for(const [i,w] of d.wheels.entries()) if(i%2===0)w.rotation.y=-steer*.42;
+}
+
 export class Driving {
- constructor(city){this.city=city;this.model=makeCar(0x326a91);city.scene.add(this.model);this.fuel=100;this.money=250000;this.distance=0;this.reset()}
+ constructor(city){this.city=city;this.model=detailedCar(city.assets.car,0x326a91,true);city.scene.add(this.model);this.fuel=100;this.money=250000;this.distance=0;this.reset()}
  reset(){Object.assign(this,{x:this.city.spawn.x,z:this.city.spawn.z,h:this.city.spawn.h,speed:0,steer:0,accel:0});this.sync()}
  sync(){this.model.position.set(this.x,0,this.z);this.model.rotation.y=-this.h}
  step(dt,input,traffic){const forward=input.gas?1:0,back=input.brake?1:0,steer=(input.right?1:0)-(input.left?1:0);this.steer+=(steer-this.steer)*Math.min(1,dt*7);const old=this.speed;let a=-this.speed*.17;if(forward&&this.fuel>0)a+=this.speed<0?10:7.8*Math.max(.2,1-this.speed/50);if(back)a+=this.speed>1?-15:-4.7;if(!forward&&!back&&Math.abs(this.speed)<.2)this.speed=0;else this.speed=clamp(this.speed+a*dt,-8.5,46);if(back&&old>0&&this.speed<0)this.speed=0;if(forward&&old<0&&this.speed>0)this.speed=0;const road=this.city.nearest(this.x,this.z,30),off=!road||road.d>road.s.w/2+.7;if(off)this.speed*=Math.pow(.58,dt);this.h+=this.steer*Math.atan(Math.abs(this.speed)*.075)*Math.sign(this.speed)*dt*1.58;
  let nx=this.x+Math.sin(this.h)*this.speed*dt,nz=this.z-Math.cos(this.h)*this.speed*dt;const bounds=this.city.bounds,collision=this.city.collides(nx,nz,1.05)||nx<bounds[0]+5||nx>bounds[2]-5||nz<bounds[1]+5||nz>bounds[3]-5||traffic.some(t=>Math.hypot(t.x-nx,t.z-nz)<2.7 && Math.hypot(t.x-this.x,t.z-this.z)>Math.hypot(t.x-nx,t.z-nz));
  if(collision){this.speed*=-.16}else{this.distance+=Math.hypot(nx-this.x,nz-this.z);this.x=nx;this.z=nz}
- this.fuel=Math.max(0,this.fuel-Math.abs(this.speed)*dt*.0023);this.model.rotation.y=-this.h;this.model.position.set(this.x,0,this.z);this.model.userData.body.rotation.z=-this.steer*Math.min(.07,Math.abs(this.speed)*.0035);this.model.userData.body.rotation.x=clamp(-a*.006,-.045,.05);for(const [i,w] of this.model.userData.wheels.entries()) if(i%2===0)w.rotation.y=-this.steer*.42;this.accel=a;
+ this.fuel=Math.max(0,this.fuel-Math.abs(this.speed)*dt*.0023);this.model.rotation.y=-this.h;this.model.position.set(this.x,0,this.z);this.model.userData.body.rotation.z=-this.steer*Math.min(.07,Math.abs(this.speed)*.0035);this.model.userData.body.rotation.x=clamp(-a*.006,-.045,.05);animateWheels(this.model,dt,this.speed,this.steer);this.accel=a;
  return collision;
  }
 }
 export class Traffic{
- constructor(city,n=12){this.city=city;this.list=[];for(let i=0;i<n;i++){const car=makeCar([0xeee9dd,0x555c63,0x7b2628,0x2e766c,0x242626,0xaaa095][i%6],false);city.scene.add(car);const t={group:car,x:0,z:0,h:0,v:5+Math.random()*5,route:[],idx:0,offset:0};this.list.push(t);this.reroute(t,true)}}
+ constructor(city,n=12){this.city=city;this.list=[];for(let i=0;i<n;i++){const car=detailedCar(city.assets.traffic||city.assets.car,[0xf8f8f8,0x969fa8,0xb25855,0x6c9299,0x575b60,0xc9bbab][i%6],false);city.scene.add(car);const t={group:car,x:0,z:0,h:0,v:5+Math.random()*5,route:[],idx:0,offset:0};this.list.push(t);this.reroute(t,true)}}
  reroute(t,initial=false){const nodes=this.city.nodes;let start=initial?this.city.node(this.city.bigSegments[Math.floor(Math.random()*this.city.bigSegments.length)].a):this.city.nearestNode(t.x,t.z);for(let k=0;k<14;k++){const end=this.city.node(this.city.bigSegments[Math.floor(Math.random()*this.city.bigSegments.length)].b);const route=this.city.route(start,end);if(route.length>3){t.route=route;t.idx=1;t.x=route[0][0];t.z=route[0][1];if(initial)t.offset=Math.random()*.9;t.group.visible=true;return}}t.group.visible=false;t.route=[];t.x=99999;t.z=99999}
- step(dt,player){for(const t of this.list){if(!t.route.length)continue;let a=t.route[t.idx-1],b=t.route[t.idx];const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),h=Math.atan2(dx,-dz);if(l<.1){if(++t.idx>=t.route.length)this.reroute(t);continue}const progress=clamp(((t.x-a[0])*dx+(t.z-a[1])*dz)/l,0,l);const nx=a[0]+dx/l*Math.min(l,progress+t.v*dt),nz=a[1]+dz/l*Math.min(l,progress+t.v*dt);const rightX=Math.cos(h)*1.4,rightZ=Math.sin(h)*1.4;const close=Math.hypot(player.x-(nx+rightX),player.z-(nz+rightZ));if(close>4.2){t.x=nx;t.z=nz;}t.group.position.set(t.x+rightX,0,t.z+rightZ);t.group.rotation.y=-h;t.h=h;if(progress>l-.25){if(++t.idx>=t.route.length)this.reroute(t)}}}
+ step(dt,player){for(const t of this.list){if(!t.route.length)continue;let a=t.route[t.idx-1],b=t.route[t.idx];const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),h=Math.atan2(dx,-dz);if(l<.1){if(++t.idx>=t.route.length)this.reroute(t);continue}const progress=clamp(((t.x-a[0])*dx+(t.z-a[1])*dz)/l,0,l);const nx=a[0]+dx/l*Math.min(l,progress+t.v*dt),nz=a[1]+dz/l*Math.min(l,progress+t.v*dt);const rightX=Math.cos(h)*1.4,rightZ=Math.sin(h)*1.4;const close=Math.hypot(player.x-(nx+rightX),player.z-(nz+rightZ));if(close>4.2){t.x=nx;t.z=nz;}t.group.position.set(t.x+rightX,0,t.z+rightZ);t.group.rotation.y=-h;animateWheels(t.group,dt,close>4.2?t.v:0,0);t.h=h;if(progress>l-.25){if(++t.idx>=t.route.length)this.reroute(t)}}}
  get cars(){return this.list.filter(t=>t.route.length).map(t=>({x:t.group.position.x,z:t.group.position.z}))}
 }

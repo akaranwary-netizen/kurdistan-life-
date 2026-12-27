@@ -1,6 +1,6 @@
 # Kurdistan Life — ژیانی کوردستان
 
-First playable **v0.1** browser driving game, set in central Sulaymaniyah, Iraqi Kurdistan. Built as an independent Three.js + Vite static website.
+Graphics update **v0.2** browser driving game, set in central Sulaymaniyah, Iraqi Kurdistan. Built as an independent Three.js + Vite static website.
 
 ## Run locally
 
@@ -38,8 +38,8 @@ The app includes a Render Blueprint (`render.yaml`) if you prefer that workflow.
 
 Road layout is extracted from the OpenStreetMap API for bbox 45.421,35.553,45.44,35.567, then projected into game metres using a local approximation. Bundled `public/data/sulaymaniyah.json` contains derived OpenStreetMap geometry with 581 road pieces and 121 recorded building footprints. Data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Data processing source: `scripts/convert_osm.py`. Source extract: [OSM map API](https://api.openstreetmap.org/api/0.6/map?bbox=45.421,35.553,45.44,35.567). Only the geographic data carries the ODbL license; original game code/visuals are separate.
 
-The city is **a limited central-area driving prototype**, not a 1:1 reconstruction. Buildings lacking map coverage, facades, heights, street furniture, mountains, traffic, weather and missions are simulated. One-way/access rules, traffic signals, road elevations and real-time conditions are not modeled. Terrain is flat within the playable district. No branded vehicle assets; the original low-poly vehicle is generated procedurally.
+The city is **a limited central-area driving prototype**, not a 1:1 reconstruction. Buildings lacking map coverage, facades, heights, street furniture, mountains, traffic, weather and missions are simulated. One-way/access rules, traffic signals, road elevations and real-time conditions are not modeled. Terrain is flat within the playable district. No GTA or other commercial game assets. The unbranded saloon is a CC0 model sourced from Mint, with a separate optimized traffic variant; a procedural vehicle is retained as a fallback. Facade layouts are original and use CC0 photo textures. See [ASSET_CREDITS.md](ASSET_CREDITS.md).
 
 ## Performance
 
-The static game loads its bundled map data once and uses instanced procedural scenery. A WebGL-capable browser is required. For slow devices, choose Low graphics quality in the pause menu. No multiplayer or backend in this first version.
+The static game loads its bundled map data once and uses instanced architectural scenery, compressed GLB vehicles, and lightweight photographic textures. A WebGL-capable browser is required. For slow devices, choose Low graphics quality in the pause menu. No multiplayer or backend in this first version.
