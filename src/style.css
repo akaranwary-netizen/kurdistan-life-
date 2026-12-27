@@ -11,3 +11,5 @@
  .dashboard{width:120px;bottom:77px;padding:9px}.speed>span{font-size:33px;min-width:48px}.speed>div{font-size:8px}.stat{font-size:9px}.stat b{font-size:9px}
  .utilities{bottom:77px}.touch button{width:65px;height:63px}.bottom{left:10px;right:10px}
 }
+
+.terrain-attribution{position:absolute;bottom:5px;left:8px;font-size:9px;color:white;background:#101a1aaa;padding:2px 4px;text-decoration:none;border-radius:3px;pointer-events:auto}

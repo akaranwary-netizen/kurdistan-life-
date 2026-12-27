@@ -1,6 +1,6 @@
 # Kurdistan Life — ژیانی کوردستان
 
-Graphics update **v0.2** browser driving game, set in central Sulaymaniyah, Iraqi Kurdistan. Built as an independent Three.js + Vite static website.
+Landmark update **v0.3** browser driving game, set around Shari Jwan / Grand Millennium Hotel in Sulaymaniyah, Iraqi Kurdistan. Built as an independent Three.js + Vite static website.
 
 ## Run locally
 
@@ -36,9 +36,11 @@ The app includes a Render Blueprint (`render.yaml`) if you prefer that workflow.
 
 ## Geography and attribution
 
-Road layout is extracted from the OpenStreetMap API for bbox 45.421,35.553,45.44,35.567, then projected into game metres using a local approximation. Bundled `public/data/sulaymaniyah.json` contains derived OpenStreetMap geometry with 581 road pieces and 121 recorded building footprints. Data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Data processing source: `scripts/convert_osm.py`. Source extract: [OSM map API](https://api.openstreetmap.org/api/0.6/map?bbox=45.421,35.553,45.44,35.567). Only the geographic data carries the ODbL license; original game code/visuals are separate.
+The primary playable district is approximately 1.13 × 1.10 km around Shari Jwan, with 241 recorded road pieces, 135 recorded surrounding building footprints and the separately modeled Grand Millennium Hotel footprint. Data source: [OSM map API extract](https://api.openstreetmap.org/api/0.6/map?bbox=45.3995,35.5663,45.413,35.5773). Data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The processing script is `scripts/convert_shari_jwan.py`. The old central map remains as a non-playable distant skyline placement guide, with the original `scripts/convert_osm.py` and `public/data/sulaymaniyah.json` retained. Only geographic data carries the ODbL license; original game visuals/code are separate.
 
-The city is **a limited central-area driving prototype**, not a 1:1 reconstruction. Buildings lacking map coverage, facades, heights, street furniture, mountains, traffic, weather and missions are simulated. One-way/access rules, traffic signals, road elevations and real-time conditions are not modeled. Terrain is flat within the playable district. No GTA or other commercial game assets. The unbranded saloon is a CC0 model sourced from Mint, with a separate optimized traffic variant; a procedural vehicle is retained as a fallback. Facade layouts are original and use CC0 photo textures. See [ASSET_CREDITS.md](ASSET_CREDITS.md).
+**Landmark prototype, not an exact survey.** The hotel uses its mapped position/footprint and approximately 150 m height. Blue glass walls, cream structural ribs, rooftop restaurant, spire, low-rise wings and entrance landscaping are hand-built approximations from photos. Real terrain data is sampled into a finer local driving surface and a coarser 16 km regional heightfield, including hills; road elevations are derived from the DEM, not measured road survey elevations. GPS/map accuracy, road access rules, exact curb placement, uncatalogued buildings, architectural details, landscaping, traffic and interiors are not guaranteed. The road network is local; the city beyond the district is scenic only. No API key or external data request is needed at runtime.
+
+Terrain Tiles accessed 2026-12-27, [Mapzen / AWS](https://registry.opendata.aws/terrain-tiles/), source [attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) and [SRTM](https://www2.jpl.nasa.gov/srtm/). See [ASSET_CREDITS.md](ASSET_CREDITS.md) for graphics assets and architectural reference details.
 
 ## Performance
 

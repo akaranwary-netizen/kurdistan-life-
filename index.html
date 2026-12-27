@@ -14,7 +14,7 @@
     <div class="wordmark"><span class="flag"><i></i><i></i><i></i><b>✹</b></span><span>KURDISTAN <strong>LIFE</strong><small data-i="city">SULAYMANIYAH</small></span></div>
     <div class="toolbar"><button id="camera" title="Change camera (C)" aria-label="Change camera">◉ <span data-i="camera">Camera</span></button><button id="weather" title="Change weather" aria-label="Change weather">☀</button><button id="audio" title="Toggle engine audio" aria-label="Toggle engine audio">♪</button><button id="language" aria-label="Change language">کوردی</button><button id="pause" title="Pause game" aria-label="Pause game">Ⅱ</button></div>
   </header>
-  <div class="place"><span class="live-dot"></span><strong id="street">SALIM STREET</strong><small id="clock">16:30</small><span id="weatherText">Clear</span></div>
+  <div class="place"><span class="live-dot"></span><strong id="street">SHARI JWAN</strong><small id="clock">16:30</small><span id="weatherText">Clear</span></div>
   <aside class="map-panel"><div class="map-head"><span data-i="map">MINIMAP</span><span id="north">N</span></div><canvas id="minimap" width="240" height="240" aria-label="Map of nearby roads"></canvas><div class="map-footer"><span id="mapDist">200 m</span><button id="mapZoom" aria-label="Zoom map">⊕</button></div></aside>
   <div class="mission"><div class="eyebrow"><span class="live-dot amber"></span><span data-i="mission">CURRENT JOB</span></div><h2 id="missionTitle">Free drive</h2><p id="missionDesc">Explore Sulaymaniyah at your own pace.</p><div id="routeInfo" hidden><strong id="distance">0 m</strong><span id="reward"></span></div><button id="job" class="action" data-i="startJob">Start delivery ↗</button></div>
   <div class="toast" id="toast" role="status" hidden></div>
@@ -25,19 +25,19 @@
     <div class="touch pedals"><button data-control="brake" aria-label="Brake or reverse"><span>↓</span><small data-i="brake">BRAKE</small></button><button data-control="gas" aria-label="Accelerate"><span>↑</span><small data-i="gas">GAS</small></button></div>
     <div class="utilities"><button id="reset" title="Reset vehicle" aria-label="Reset vehicle">↻</button><button id="refuel" title="Refuel" aria-label="Refuel">⛽</button></div>
   </div>
-  <a class="attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+  <a class="attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><a class="terrain-attribution" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain: Mapzen / SRTM</a>
 </div>
 <div id="menu" class="overlay">
   <div class="intro">
     <div class="brandline"><span class="flag"><i></i><i></i><i></i><b>✹</b></span><span data-i="city">SULAYMANIYAH</span></div>
     <h1>KURDISTAN<br/><em>LIFE</em></h1>
     <div class="kurdish">ژیانی کوردستان</div>
-    <p data-i="intro">The streets are yours. Explore the heart of Sulaymaniyah, take on deliveries and drive through a city shaped by real roads.</p>
+    <p data-i="intro">Drive around Shari Jwan and the Grand Millennium Hotel. Explore the real road layout and the hills of Sulaymaniyah.</p>
     <div class="menu-actions"><button id="play" class="primary" disabled><span id="playText">Loading city…</span><span>↗</span></button><button id="menuLanguage" class="secondary">کوردی</button></div>
-    <div class="intro-footer"><span data-i="edition">GRAPHICS UPDATE</span><span>v0.2</span></div>
+    <div class="intro-footer"><span data-i="edition">SHARI JWAN DISTRICT</span><span>v0.3</span></div>
     <p id="startError" role="alert" hidden></p>
   </div>
-  <div class="menu-location"><span class="live-dot"></span><div><strong data-i="cityTitle">Sulaymaniyah, Kurdistan</strong><small data-i="mapSource">Real road layout · simulated city</small></div></div>
+  <div class="menu-location"><span class="live-dot"></span><div><strong data-i="cityTitle">Shari Jwan · Sulaymaniyah</strong><small data-i="mapSource">Real roads &amp; terrain · reconstructed hotel</small></div></div>
 </div>
 <div id="pauseMenu" class="overlay paused" hidden><div class="pause-card"><div class="eyebrow">KURDISTAN LIFE</div><h2 data-i="paused">Paused</h2><button id="resume" class="primary" data-i="resume">Resume driving</button><button id="quality" class="secondary">Graphics: balanced</button><button id="resetPause" class="secondary" data-i="reset">Reset vehicle</button><button id="menuBack" class="secondary" data-i="mainMenu">Main menu</button></div></div>
 <script type="module" src="/src/main.js"></script>
