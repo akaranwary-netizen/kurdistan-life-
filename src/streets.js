@@ -14,18 +14,19 @@ function sideFace(out,s,a,b,l,y1,y2){const p=at(s,a,l),q=at(s,b,l);out.push(p[0]
 function canvasTexture(draw,w=512,h=w){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t}
 function pavers(){return canvasTexture((c,w,h)=>{const r=seeded(8271);c.fillStyle='#8f8579';c.fillRect(0,0,w,h);for(let j=0;j<16;j++)for(let i=-1;i<8;i++){const x=i*64+(j%2)*32,y=j*32;const v=Math.floor(r()*30);c.fillStyle=j%6===0?'rgb('+(155+v)+','+(139+v)+','+(119+v)+')':'rgb('+(146+v)+','+(91+v)+','+(75+v)+')';c.fillRect(x+1,y+1,62,30);c.fillStyle='#ffffff20';c.fillRect(x+1,y+1,62,1);c.fillStyle='#24181230';c.fillRect(x+1,y+30,62,1)}for(let i=0;i<24000;i++){c.fillStyle=r()<.5?'#e9d1b31c':'#332e2318';c.fillRect(r()*w,r()*h,1+r()*2,1+r()*2)}},512)}
 export function buildRoadSurfaces(city,{quad,disk,meshFrom}){
- const asphalt=[],paving=[],plain=[],curb=[],risers=[],gutter=[],white=[],yellow=[],patches=[],verges=[];
+ const kanariAsphalt=[],asphalt=[],paving=[],plain=[],curb=[],risers=[],gutter=[],white=[],yellow=[],patches=[],verges=[];
  const stats={oneway:0,marked:0,sidewalkMetres:0};let lastId=null,chain=0;const joins=new Set();
  const approach=new Set(['734010292','734011825','734011826','318952417']);
  for(const s of city.segments){
   if(lastId!==s.id){lastId=s.id;chain=0;if(s.oneway)stats.oneway++;if(s.marked)stats.marked++}
-  quad(asphalt,...s.a,...s.b,s.w,.22);for(const p of [s.a,s.b]){const key=p.join(',')+':'+s.w;if(!joins.has(key)){joins.add(key);disk(asphalt,...p,s.w/2,.22)}}
-  const sw=s.big?1.65:approach.has(s.id)?1.35:1.02;
+  quad(s.kanari?kanariAsphalt:asphalt,...s.a,...s.b,s.w,.22);for(const p of [s.a,s.b]){const key=p.join(',')+':'+s.w;if(!joins.has(key)){joins.add(key);disk(s.kanari?kanariAsphalt:asphalt,...p,s.w/2,.22)}}
+  const sw=s.kanari?2.1:s.big?1.65:approach.has(s.id)?1.35:1.02;
   // Three-metre intervals keep the curbs out of intersecting carriageways.
   const segments=Math.ceil(s.length/4.5);
   for(let i=0;i<segments;i++){
    const a=s.length*i/segments,b=s.length*(i+1)/segments,mid=(a+b)/2;
    for(const side of [-1,1]){
+    if(s.kanari&&side===-1)continue; // leave inner edge clear for the narrow concrete median
     const tag=s.profile[side===-1?'sidewalk:left':'sidewalk:right']||s.profile.sidewalk;if(['no','none','separate'].includes(tag)||tag==='left'&&side===1||tag==='right'&&side===-1)continue;
     const off=side*s.w/2,inner=off+side*.03,edge=off+side*.19,outer=off+side*sw;
     const [x,z]=at(s,mid,off+side*.72);
@@ -63,7 +64,7 @@ export function buildRoadSurfaces(city,{quad,disk,meshFrom}){
  const curbMat=new T.MeshStandardMaterial({map:city.assets.concrete,color:0xbdb8ac,roughness:.96});curbMat.userData.uvMetres=3.5;
  city.roadMaterial=new T.MeshStandardMaterial({map:city.assets.patchRoad||city.assets.asphalt,normalMap:city.assets.patchNormal||city.assets.asphaltNormal,roughnessMap:city.assets.patchRough||null,normalScale:new T.Vector2(.32,.32),roughness:.94,color:0xd0cdc6});city.roadMaterial.userData.uvMetres=3.4;
  const repair=new T.MeshStandardMaterial({map:city.assets.asphalt,color:0x90918f,roughness:.95});repair.userData.uvMetres=5;
- meshFrom(city.scene,asphalt,city.roadMaterial);meshFrom(city.scene,paving,pavingMat);meshFrom(city.scene,plain,concrete);meshFrom(city.scene,curb,curbMat);meshFrom(city.scene,risers,curbMat);
+ const kanariMat=city.roadMaterial.clone();kanariMat.color.set(0xbfb3a5);kanariMat.userData.uvMetres=3.4;meshFrom(city.scene,kanariAsphalt,kanariMat);meshFrom(city.scene,asphalt,city.roadMaterial);meshFrom(city.scene,paving,pavingMat);meshFrom(city.scene,plain,concrete);meshFrom(city.scene,curb,curbMat);meshFrom(city.scene,risers,curbMat);
  meshFrom(city.scene,gutter,mat(0x4b4a46));meshFrom(city.scene,patches,repair);meshFrom(city.scene,white,mat(0xd7d3bc));meshFrom(city.scene,yellow,mat(0xd1b05a));const grass=new T.MeshStandardMaterial({map:city.assets.grass||city.assets.ground||null,color:city.assets.grass?0xd5ddbe:0x899768,roughness:1});grass.userData.uvMetres=2.5;meshFrom(city.scene,verges,grass);
  city.roadStats=stats;
 }

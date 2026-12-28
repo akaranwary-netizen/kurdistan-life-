@@ -81,7 +81,7 @@ export function detailMappedBuildings(city,{instance}){
  const trim=[],balcony=[],rail=[],awnings=[],ac=[],vents=[],tanks=[],roofboxes=[],pipes=[],glassRail=[];let count=0,panels=0,storefronts=0,roofDetails=0;const themesUsed=new Set();
  const box=new T.BoxGeometry(1,1,1),db=city.data.places?.places||[];
  for(const [height,pts,id,kind,meta={}] of city.data.buildings){
-  if(!isDetailedFootprint(city,pts,height,id))continue;
+  if(!isDetailedFootprint(city,pts,height,id)||meta.kanariStyle==='construction')continue;
   const minX=Math.min(...pts.map(p=>p[0])),maxX=Math.max(...pts.map(p=>p[0])),minZ=Math.min(...pts.map(p=>p[1])),maxZ=Math.max(...pts.map(p=>p[1]));
   const x=(minX+maxX)/2,z=(minZ+maxZ)/2,w=maxX-minX,d=maxZ-minZ;
   if(w<2||d<2||w>170||d>170)continue;
@@ -93,6 +93,7 @@ export function detailMappedBuildings(city,{instance}){
   const bucket=Math.floor(x/130)+','+Math.floor(z/130);if(!batches.has(bucket))batches.set(bucket,{p:[],uv:[]});const mesh=batches.get(bucket);
   const roofHasProps=actualArea>36&&w>4&&d>4;
   for(let j=0;j<pts.length;j++){
+   if(meta.kanariStyle&&meta.kanariStyle!=='mosque'&&j===meta.kanariFront)continue;
    const a=pts[j],b=pts[(j+1)%pts.length],dx0=b[0]-a[0],dz0=b[1]-a[1],len=Math.hypot(dx0,dz0);if(len<.45)continue;
    const dx=dx0/len,dz=dz0/len,nx=sign*dz,nz=-sign*dx,rot=Math.atan2(-dz,dx);
    const point=(along,off=0)=>({x:a[0]+dx*along+nx*off,z:a[1]+dz*along+nz*off});

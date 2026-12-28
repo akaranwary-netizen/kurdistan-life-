@@ -72,6 +72,12 @@ export class Traffic{
     city.scene.add(car);this.parked.push({x,z,group:car});
    }
   }
+  for(const p of (city.kanariParking||[]).slice(0,18)){
+   if(this.parked.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<6))continue;
+   const [asset,len]=models[this.parked.length%models.length],paint=[0xf4f4f1,0xe6e7e6,0xd2d5d8,0xeee7ce,0x55565a,0xffffff][this.parked.length%6],car=detailedCar(asset,paint,false,len,true);
+   car.position.set(p.x,city.heightAt(p.x,p.z)+.12,p.z);car.rotation.y=-p.h;city.scene.add(car);this.parked.push({x:p.x,z:p.z,group:car});
+   if(city.kanariStats)city.kanariStats.parking++;
+  }
   city.parkedCount=this.parked.length;
  }
  reroute(t,initial=false){const nodes=this.city.nodes;let start=initial?this.city.node(this.city.bigSegments[Math.floor(Math.random()*this.city.bigSegments.length)].a):this.city.nearestNode(t.x,t.z);if(initial&&t.seed<5){const spawn=this.city.spawn,candidates=this.city.segments.filter(s=>s.length>17&&(s.big||s.id==="734010292")&&Math.hypot(s.a[0]-spawn.x,s.a[1]-spawn.z)>75&&Math.hypot(s.a[0]-spawn.x,s.a[1]-spawn.z)<180).sort((a,b)=>Math.hypot(a.a[0]-spawn.x,a.a[1]-spawn.z)-Math.hypot(b.a[0]-spawn.x,b.a[1]-spawn.z));if(candidates.length)start=this.city.node(candidates[Math.min(t.seed*2,candidates.length-1)].a)}for(let k=0;k<14;k++){const end=this.city.node(this.city.bigSegments[Math.floor(Math.random()*this.city.bigSegments.length)].b);const route=this.city.route(start,end);if(route.length>3){t.route=route;t.idx=1;t.x=route[0][0];t.z=route[0][1];if(initial)t.offset=Math.random()*.9;t.group.visible=true;return}}t.group.visible=false;t.route=[];t.x=99999;t.z=99999}

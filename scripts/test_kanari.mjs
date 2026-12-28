@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {City} from '../src/world.js';
+import {Driving} from '../src/car.js';
+global.document={createElement:()=>({width:512,height:512,getContext:()=>new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k]:()=>{}})})};
+const load=(name)=>JSON.parse(fs.readFileSync(new URL('../public/data/'+name+'.json',import.meta.url)));
+const data=load('shari-jwan');data.overtureBuildings=load('overture-buildings');data.streetDetails=load('street-details');data.places=load('places');
+const scene=new T.Scene(),city=new City(data,scene,{});
+const stats=city.kanariStats,spawn=city.kanariSpawn,roads=city.segments.filter(s=>s.kanari);
+assert(stats.medianMetres>300);assert(stats.landmarks>=7);assert(stats.frontages>=12);
+assert(spawn&&!city.collides(spawn.x,spawn.z,1.1));assert.equal(city.nearest(spawn.x,spawn.z).s.name,'Kanari Road');
+assert(roads.every(s=>s.oneway===1&&!s.marked));assert(city.places.some(p=>p.name==='Today Market'));assert(city.places.some(p=>p.name==='مزگەوتی حاجی عوسمانی عەلاف'));assert.equal(city.places.length,243);
+city.spawn=spawn;const car=new Driving(city);for(let i=0;i<240;i++)car.step(1/60,{gas:true},[]);
+assert(spawn.z-car.z>20);assert(!city.collides(car.x,car.z,1.1));console.log({stats,spawn,meters:Math.hypot(car.x-spawn.x,car.z-spawn.z),places:city.places.length});

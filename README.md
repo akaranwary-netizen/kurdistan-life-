@@ -1,6 +1,14 @@
 # Kurdistan Life — ژیانی کوردستان
 
-Real building footprints and architecture update **v0.7** browser driving game, set around Shari Jwan / Grand Millennium Hotel in Sulaymaniyah, Iraqi Kurdistan. Built as an independent Three.js + Vite static website.
+Kanari Road reconstruction update **v0.8** browser driving game, set around Shari Jwan / Grand Millennium Hotel in Sulaymaniyah, Iraqi Kurdistan. Built as an independent Three.js + Vite static website.
+
+## v0.8 — Kanari Road reconstruction
+
+Choose **Start on Kanari Road** on the main menu to begin near the Zargata Street junction, northbound toward the Haji Osman Allaf mosque. The two mapped OSM one-way ways (455734569 and 913207917) are retained, with the local name shown in the supplied reference screenshots. About 470 metres of segmented low concrete median, unpainted dusty asphalt, wider outer sidewalks, street lighting, utility wires, curbside parking and trees were added. Existing navigation and all 243 mapped places remain available.
+
+The scene uses actual OSM / Overture building footprints; 32 road-facing facades are modeled individually, with a red Today Market, glass-fronted retail, yellow window surrounds, contrasting balconies, unfinished concrete frames, and the green mosque minaret. Building heights and facade/feature placements are interpreted from user-provided May 2023 photographs; they are not a current photographic survey or exact models. The screenshots themselves are not included in the game. The divider is visual, and not a raised vehicle physics obstacle. The normal Shari Jwan starting option remains.
+
+Regression check: `node scripts/test_kanari.mjs`.
 
 ## Run locally
 

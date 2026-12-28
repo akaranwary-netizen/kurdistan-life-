@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {Terrain} from './terrain.js';
+import {isKanari,kanariWidth,configureKanari,kanariWall,createKanariStreet,buildKanariBuildings} from './kanari.js';
 import {buildPlaces} from './places.js';
 import {buildHotel} from './landmark.js';
 import {buildRoadSurfaces,buildStreetDetails} from './streets.js';
@@ -27,7 +28,7 @@ function disk(p,x,z,r,y){const rings=Math.max(1,Math.ceil(r/4)),n=r>6?14:10;for(
 function meshFrom(scene,positions,mat){if(!positions.length)return;const g=new T.BufferGeometry();const heights=scene.userData.groundHeight;if(heights)for(let i=0;i<positions.length;i+=3)positions[i+1]+=heights(positions[i],positions[i+2]);g.setAttribute('position',new T.Float32BufferAttribute(positions,3));if(mat.map){const uv=[];for(let i=0;i<positions.length;i+=3)uv.push(positions[i]/(mat.userData.uvMetres||8),positions[i+2]/(mat.userData.uvMetres||8));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))}g.computeVertexNormals();const m=new T.Mesh(g,mat);mat.side=T.DoubleSide;m.receiveShadow=true;scene.add(m);return m}
 function instance(scene,geom,mat,objects){if(!objects.length)return null;const mesh=new T.InstancedMesh(geom,mat,objects.length),dummy=new T.Object3D();objects.forEach((o,i)=>{dummy.position.set(o.x,o.y+(scene.userData.groundHeight?.(o.x,o.z)||0),o.z);dummy.rotation.set(o.rx||0,o.rot||0,o.rz||0);dummy.scale.set(o.w||1,o.h||1,o.d||1);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);if(o.c)mesh.setColorAt(i,new T.Color(o.c))});mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh}
 export class City {
- constructor(data,scene,assets={}){const originalCount=data.buildings.length;if(data.overtureBuildings?.buildings?.length){data={...data,buildings:[...data.buildings,...data.overtureBuildings.buildings]}}this.assets=assets;this.data=data;this.buildingStats={original:originalCount,overture:data.overtureBuildings?.buildings?.length||0,total:data.buildings.length,estimatedOvertureHeights:data.overtureBuildings?.stats?.estimatedHeights||0};this.scene=scene;this.segments=[];this.roadGrid=new Grid();this.buildings=new Grid();this.graph=new Map();this.nodes=[];this.roads=data.roads;this.bounds=data.bounds;this.mapBuildings=[];this.vegetation=[];this.terrain=data.terrain?new Terrain(data.terrain,scene,assets):null;scene.userData.groundHeight=(x,z)=>this.heightAt(x,z);this.makeRoads();this.makeLandscape();this.makeBuildings();detailMappedBuildings(this,{instance});buildHotel(this);this.makeDetails();buildStreetDetails(this,{instance,meshFrom});this.makeGarden();createVegetation(this);this.makeBackdrop(data.backdrop);buildPlaces(this)}
+ constructor(data,scene,assets={}){const originalCount=data.buildings.length;if(data.overtureBuildings?.buildings?.length){data={...data,buildings:[...data.buildings,...data.overtureBuildings.buildings]}}data=configureKanari(data);this.assets=assets;this.data=data;this.buildingStats={original:originalCount,overture:data.overtureBuildings?.buildings?.length||0,total:data.buildings.length,estimatedOvertureHeights:data.overtureBuildings?.stats?.estimatedHeights||0};this.scene=scene;this.segments=[];this.roadGrid=new Grid();this.buildings=new Grid();this.graph=new Map();this.nodes=[];this.roads=data.roads;this.bounds=data.bounds;this.mapBuildings=[];this.vegetation=[];this.terrain=data.terrain?new Terrain(data.terrain,scene,assets):null;scene.userData.groundHeight=(x,z)=>this.heightAt(x,z);this.makeRoads();this.makeLandscape();this.makeBuildings();detailMappedBuildings(this,{instance});createKanariStreet(this,{instance,meshFrom});buildKanariBuildings(this,{instance});buildHotel(this);this.makeDetails();buildStreetDetails(this,{instance,meshFrom});this.makeGarden();createVegetation(this);this.makeBackdrop(data.backdrop);buildPlaces(this)}
  addTree(x,z,h,kind="broadleaf"){if(!this.assets.treeLeaves||!this.assets.treeBark)return false;if(this.vegetation.some(p=>Math.hypot(p.x-x,p.z-z)<Math.max(1.5,Math.min(p.h,h)*.52)))return true;this.vegetation.push({x,z,h,kind});return true}
  heightAt(x,z){return this.terrain?.height(x,z)||0}
  roadY(x,z){return this.heightAt(x,z)+.22}
@@ -36,15 +37,15 @@ export class City {
  makeRoads(){
  const profiles=this.data.streetDetails?.roadProfiles||{};
  for(const road of this.roads){
-  const [name,ku,type,defaultW,pts,id]=road,profile=profiles[id]||{};
+  const [osmName,osmKu,type,defaultW,pts,id]=road,profile=profiles[id]||{},kanari=isKanari(id),name=kanari?'Kanari Road':osmName,ku=kanari?'شەقامی کەناری':osmKu;
   const big=['primary','secondary','tertiary','trunk'].includes(type);
   const oneway=profile.oneway==='yes'?1:profile.oneway==='-1'?-1:0;
   const lanes=clamp(parseInt(profile.lanes)||((big||profile.lane_markings==='yes')?2:oneway?1:2),1,5);
   const explicitWidth=parseFloat(profile.width);const w=Number.isFinite(explicitWidth)&&explicitWidth>=3&&explicitWidth<=22?explicitWidth:profile.lanes?Math.max(defaultW,lanes*3.15):defaultW;
-  const marked=profile.lane_markings!=='no'&&(big||profile.lane_markings==='yes'||parseInt(profile.lanes)>1);
+  const marked=!kanari&&profile.lane_markings!=='no'&&(big||profile.lane_markings==='yes'||parseInt(profile.lanes)>1);
   for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],length=dist(a,b);if(length<.2)continue;
-    const s={a,b,length,w,name,ku,type,big,id,profile,oneway,lanes,marked};this.segments.push(s);
-    this.roadGrid.add(s,Math.min(a[0],b[0])-w,Math.min(a[1],b[1])-w,Math.max(a[0],b[0])+w,Math.max(a[1],b[1])+w);
+    const s={a,b,length,w:kanari?kanariWidth(this.data,id,a,b):w,name,ku,type,big,id,profile,oneway,lanes,marked,kanari,osmName};this.segments.push(s);
+    this.roadGrid.add(s,Math.min(a[0],b[0])-s.w,Math.min(a[1],b[1])-s.w,Math.max(a[0],b[0])+s.w,Math.max(a[1],b[1])+s.w);
     const na=this.node(a),nb=this.node(b);if(oneway!==-1)na.links.push({to:nb,length});if(oneway!==1)nb.links.push({to:na,length});
   }
  }
@@ -125,8 +126,9 @@ export class City {
  for(const [height,pts,id,kind,meta={}] of this.data.buildings){
   const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minZ=Math.min(...zs),maxZ=Math.max(...zs),w=maxX-minX,d=maxZ-minZ,x=(minX+maxX)/2,z=(minZ+maxZ)/2;
   if(w<2||d<2||w>170||d>170)continue;
+  if(meta.kanariStyle==='construction'){this.registerPolygon(pts,meta.holes||[]);shade(pts,height);continue;}
   const hotelWing=this.data.landmark&&id?.startsWith('156013928')||this.data.landmark&&id?.startsWith('156013929');const base=Math.min(...pts.map(p=>this.heightAt(...p)),this.heightAt(x,z))-.25,roof=this.heightAt(x,z)+height;const shape=new T.Shape(pts.map(p=>new T.Vector2(p[0],-p[1])));for(const h of meta.holes||[])shape.holes.push(new T.Path(h.map(p=>new T.Vector2(p[0],-p[1]))));const geo=new T.ExtrudeGeometry(shape,{depth:roof-base,bevelEnabled:false});geo.rotateX(-Math.PI/2);geo.translate(0,base,0);
-  const col=new T.Color(facadeTheme(id).wall),v=new Float32Array(geo.attributes.position.count*3);for(let k=0;k<v.length;k+=3){v[k]=col.r;v[k+1]=col.g;v[k+2]=col.b}geo.setAttribute('color',new T.BufferAttribute(v,3));
+  const col=new T.Color(kanariWall(meta)??facadeTheme(id).wall),v=new Float32Array(geo.attributes.position.count*3);for(let k=0;k<v.length;k+=3){v[k]=col.r;v[k+1]=col.g;v[k+2]=col.b}geo.setAttribute('color',new T.BufferAttribute(v,3));
   function split(group){const g=new T.BufferGeometry();for(const key of ['position','normal','uv','color']){const a=geo.attributes[key];g.setAttribute(key,new T.BufferAttribute(a.array.slice(group.start*a.itemSize,(group.start+group.count)*a.itemSize),a.itemSize))}if(group.materialIndex===0){const rgb=new T.Color(facadeTheme(id).roof),a=g.attributes.color.array;for(let k=0;k<a.length;k+=3){a[k]=rgb.r;a[k+1]=rgb.g;a[k+2]=rgb.b}}return g}
   for(const group of geo.groups)(hotelWing?(group.materialIndex===1?hotelWalls:hotelRoofs):(group.materialIndex===1?(isDetailedFootprint(this,pts,height,id)?detailWalls:wallGeos):footGeos)).push(split(group));geo.dispose();this.registerPolygon(pts,meta.holes||[]);shade(pts,height)
  }
