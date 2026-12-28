@@ -93,7 +93,7 @@ export function detailMappedBuildings(city,{instance}){
   const bucket=Math.floor(x/130)+','+Math.floor(z/130);if(!batches.has(bucket))batches.set(bucket,{p:[],uv:[]});const mesh=batches.get(bucket);
   const roofHasProps=actualArea>36&&w>4&&d>4;
   for(let j=0;j<pts.length;j++){
-   if(meta.kanariStyle&&meta.kanariStyle!=='mosque'&&j===meta.kanariFront)continue;
+   if(meta.kanariStyle&&meta.kanariStyle!=='mosque'&&j===meta.kanariFront||meta.salimStyle&&(meta.salimStyle!=='mixed'||j===meta.salimFront))continue;
    const a=pts[j],b=pts[(j+1)%pts.length],dx0=b[0]-a[0],dz0=b[1]-a[1],len=Math.hypot(dx0,dz0);if(len<.45)continue;
    const dx=dx0/len,dz=dz0/len,nx=sign*dz,nz=-sign*dx,rot=Math.atan2(-dz,dx);
    const point=(along,off=0)=>({x:a[0]+dx*along+nx*off,z:a[1]+dz*along+nz*off});
@@ -137,7 +137,7 @@ export function detailMappedBuildings(city,{instance}){
    if(roofHasProps&&len>1.5){add(trim,len*.5,.02,height+.22,len,.48,.17,hex(t.trim));if(hiDetail)add(trim,len*.5,.07,height+.48,len,.10,.25,hex(t.trim))}
    if(hiDetail&&len>4&&!blocked&&r()<.55)add(pipes,len-.20,.10,height*.50,.065,height,.075,0x8d8374);
   }
-  if(roofHasProps&&pointInside(x,z,pts)&&!(meta.holes||[]).some(p=>pointInside(x,z,p))){
+  if(!meta.salimStyle&&roofHasProps&&pointInside(x,z,pts)&&!(meta.holes||[]).some(p=>pointInside(x,z,p))){
    const y=base+height-city.heightAt(x,z);
    if(r()<.52){const size=Math.min(1.55,w*.22,d*.22);tanks.push({x,z,y:y+.77,w:size,h:1.32,d:size,c:pick([0x6c7776,0x242c2c,0xd2d1be,0x5d6b73],r)});roofDetails++}
    if(r()<.27&&w>7&&d>7){roofboxes.push({x,z,y:y+.80,w:Math.min(3.2,w*.25),h:1.60,d:Math.min(3.1,d*.25),c:hex(t.wall)});roofDetails++}

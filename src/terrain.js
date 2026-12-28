@@ -25,7 +25,14 @@ export class Terrain{
   let seed=81234;const rnd=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
   for(let i=0;i<4200;i++){const v=Math.floor(150+rnd()*84);ctx.fillStyle='rgba('+v+','+v+','+Math.max(0,v-10)+',.35)';ctx.fillRect(rnd()*128,rnd()*128,1+rnd()*2,1+rnd()*2)}
   const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;
-  const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,map:assets.ground||tex,roughness:1}));m.name='Real elevation terrain';m.receiveShadow=true;scene.add(m);
+  const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,map:assets.ground||tex,roughness:1}));m.name='Real elevation terrain';m.receiveShadow=true;
+  if(data.salimCut?.length>1){
+   const num=v=>Number(v).toFixed(3);
+   const cuts=data.salimCut.slice(1).map((b,i)=>{const a=data.salimCut[i];return `if (vSalimXZ.x >= ${num(a[0])} && vSalimXZ.x <= ${num(b[0])}) {float t=(vSalimXZ.x-(${num(a[0])}))/((${num(b[0])})-(${num(a[0])}));float mid=mix(${num(a[1])},${num(b[1])},t);float hw=mix(${num(a[2])},${num(b[2])},t);if(abs(vSalimXZ.y-mid)<hw) discard;}`}).join('\n');
+   m.material.onBeforeCompile=shader=>{shader.vertexShader='varying vec2 vSalimXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSalimXZ=position.xz;');shader.fragmentShader='varying vec2 vSalimXZ;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+cuts)};
+   m.material.customProgramCacheKey=()=> 'salim-terrain-cut-v1';
+  }
+  scene.add(m);
  }
  index(v){let a=0,b=this.size-1;while(b-a>1){const m=(a+b)>>1;if(this.axis[m]<=v)a=m;else b=m}return a}
  height(x,z){

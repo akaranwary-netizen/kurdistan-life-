@@ -1,0 +1,27 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {City} from '../src/world.js';
+import {Driving,Traffic} from '../src/car.js';
+import {tunnelDepth} from '../src/salim.js';
+import {routeToPlace} from '../src/places.js';
+const fake=()=>new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}}),measureText:s=>({width:s.length*8})},{get:(t,k)=>k in t?t[k]:()=>{}});
+global.document={createElement:()=>({width:512,height:512,getContext:()=>fake()})};
+const load=n=>JSON.parse(fs.readFileSync(new URL('../public/data/'+n+'.json',import.meta.url)));
+const data=load('salim-map');data.overtureBuildings=load('salim-buildings');data.streetDetails=load('salim-streets');data.places=load('salim-places');
+const scene=new T.Scene(),tx=new T.Texture({width:512,height:512});tx.wrapS=tx.wrapT=T.RepeatWrapping;
+const city=new City(data,scene,{concrete:tx,asphalt:tx,asphaltNormal:tx,concreteNormal:tx,paving:tx,treeLeaves:tx,treeBark:tx});
+const {salimStats:st,salimSpawn:spawn,salimTunnelSpawn:tunnel}=city;assert(st.tunnelMetres>390);assert(st.frontages>=18);assert(st.landmarks>=12);assert(st.medianMetres>500);assert(spawn&&tunnel);
+assert(city.places.length>=250);assert(city.places.some(p=>p.name==='City Star Mall'));assert(city.places.some(p=>p.name==='Qaiwan Building'));
+assert(!city.collides(spawn.x,spawn.z,1.1));assert.equal(city.nearest(spawn.x,spawn.z).s.name,'Salim Street');
+const tunnelWays=city.segments.filter(s=>s.salim==='tunnel');assert(tunnelWays.length>=8);assert(tunnelWays.every(s=>s.oneway===1));
+assert(tunnelDepth(-160)>5);assert(tunnelDepth(50)<.05);assert(tunnelDepth(-350)<.05);
+const tcut=city.data.terrain.salimCut,center=(()=>{const a=tcut.findIndex(v=>v[0]>=-160),p=tcut[a-1],q=tcut[a];return p[1]+(q[1]-p[1])*(-160-p[0])/(q[0]-p[0])})();
+assert(city.roadY(-160,center,-1.88)<city.heightAt(-160,center)-5);assert(city.roadY(-160,center,0)>city.heightAt(-160,center));
+const car=new Driving(city);for(let i=0;i<240;i++)car.step(1/60,{gas:true},[]);assert(Math.hypot(car.x-spawn.x,car.z-spawn.z)>24);
+city.spawn=tunnel;car.reset();let low=0;
+for(let i=0;i<460;i++){car.step(1/60,{gas:true},[]);low=Math.max(low,city.heightAt(car.x,car.z)-car.model.position.y)}
+assert(low>2.0,'driver actually descends ramp: '+low);
+const target=city.places.find(p=>p.name==='City Star Mall'),route=routeToPlace(city,spawn.x,spawn.z,target);assert(route?.route?.length>2);
+let bad=0,triangles=0;scene.traverse(o=>{if(o.isMesh){triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3*(o.count??1);if(o.geometry.attributes.position.array.some(v=>!Number.isFinite(v)))bad++;if(o.isInstancedMesh&&o.instanceMatrix.array.some(v=>!Number.isFinite(v)))bad++}});assert.equal(bad,0);
+console.log(JSON.stringify({stats:st,spawn,tunnel,buildings:city.buildingStats,places:city.places.length,low,route:route.route.length,triangles},null,2));

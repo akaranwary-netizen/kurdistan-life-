@@ -19,14 +19,15 @@ export function buildRoadSurfaces(city,{quad,disk,meshFrom}){
  const approach=new Set(['734010292','734011825','734011826','318952417']);
  for(const s of city.segments){
   if(lastId!==s.id){lastId=s.id;chain=0;if(s.oneway)stats.oneway++;if(s.marked)stats.marked++}
+  if(s.salim==='tunnel')continue;
   quad(s.kanari?kanariAsphalt:asphalt,...s.a,...s.b,s.w,.22);for(const p of [s.a,s.b]){const key=p.join(',')+':'+s.w;if(!joins.has(key)){joins.add(key);disk(s.kanari?kanariAsphalt:asphalt,...p,s.w/2,.22)}}
-  const sw=s.kanari?2.1:s.big?1.65:approach.has(s.id)?1.35:1.02;
+  const sw=s.salim==='main'?3.25:s.salim==='surface'?2.1:s.kanari?2.1:s.big?1.65:approach.has(s.id)?1.35:1.02;
   // Three-metre intervals keep the curbs out of intersecting carriageways.
   const segments=Math.ceil(s.length/4.5);
   for(let i=0;i<segments;i++){
    const a=s.length*i/segments,b=s.length*(i+1)/segments,mid=(a+b)/2;
    for(const side of [-1,1]){
-    if(s.kanari&&side===-1)continue; // leave inner edge clear for the narrow concrete median
+    if((s.kanari||s.salim==='main')&&side===-1)continue; // leave inner edge clear for the narrow concrete median
     const tag=s.profile[side===-1?'sidewalk:left':'sidewalk:right']||s.profile.sidewalk;if(['no','none','separate'].includes(tag)||tag==='left'&&side===1||tag==='right'&&side===-1)continue;
     const off=side*s.w/2,inner=off+side*.03,edge=off+side*.19,outer=off+side*sw;
     const [x,z]=at(s,mid,off+side*.72);
@@ -142,7 +143,7 @@ export function buildStreetDetails(city,{instance,meshFrom}){
   }
   if(s.big||hotel||s.type==='service'||s.length<15)continue;
   for(let t=7;t<s.length-7;t+=14)for(const side of [-1,1]){
-   const [x,z]=at(s,t,side*(s.w/2+2.0));if(Math.hypot(x-city.data.landmark.x,z-city.data.landmark.z)<165||random()<.28||city.collides(x,z,.4)||otherRoad(city,s,x,z,2.4))continue;
+   const [x,z]=at(s,t,side*(s.w/2+2.0));if(city.data.landmark&&Math.hypot(x-city.data.landmark.x,z-city.data.landmark.z)<165||random()<.28||city.collides(x,z,.4)||otherRoad(city,s,x,z,2.4))continue;
    const behind=at(s,t,side*(s.w/2+6.7));if(!city.collides(...behind,3.5))continue;
    if(nearPoint(x,z,1.5)||decorated.some(q=>Math.hypot(q.x-x,q.z-z)<6))continue;
    const length=10.2,offset=side*(s.w/2+2.0);

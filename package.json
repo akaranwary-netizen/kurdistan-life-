@@ -1,6 +1,6 @@
 {
   "name": "kurdistan-life",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Kurdistan Life \u2014 a browser driving prototype in central Sulaymaniyah",
   "scripts": {
     "dev": "vite --host 0.0.0.0",

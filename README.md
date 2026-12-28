@@ -1,6 +1,16 @@
 # Kurdistan Life — ژیانی کوردستان
 
-Kanari Road reconstruction update **v0.8** browser driving game, set around Shari Jwan / Grand Millennium Hotel in Sulaymaniyah, Iraqi Kurdistan. Built as an independent Three.js + Vite static website.
+Salim Street district update **v0.9** browser driving game, set around Shari Jwan / Grand Millennium Hotel in Sulaymaniyah, Iraqi Kurdistan. Built as an independent Three.js + Vite static website.
+
+## v0.9 — Salim Street (شەقامی سالم)
+
+Choose **Start on Salim Street** in the main menu (or visit `/?district=salim`) to load a separate, geographically accurate central Sulaymaniyah district. It retains the original Shari Jwan / Kanari district as a separate choice; there is not yet a continuous driveable connection between the districts. Saved game credits, fuel and vehicle preference are shared. **Start at Salim Tunnel** begins on the east approach to the two-lane dual-carriageway underpass. The other direction remains driveable. The tunnel's ramps descend approximately 5.5 m, with concrete retaining walls, a covered section, a surface crossing, and a heading-based level selection; exact road levels, widths and geometry are estimated rather than surveyed.
+
+The central district extends roughly 1.39 × 0.99 km. It contains 319 mapped road ways, 80 OSM building footprints, another 1,723 Overture footprints, and 270 named places. The first-pass architecture includes Qaiwan Tower and its glass podium, Slemani Rotana, the Palace area, Ramada, City Star Mall, the public library, London, Talary Zarya and Mihrako. Approximately 102 road-facing facades, 16 landmark building components, a landscaped roundabout, concrete median and rails, double-arm street lighting, park paths and shade trees are custom modeled. Named landmark appearance and heights are reference-photo estimates; some mapped building identities are inferred from their position. The 2020 and 2023 photos describe different construction states. The game shows a plausible interpreted streetscape rather than a current photographic survey. No original street-view images are packaged.
+
+Salim geographic data: [OpenStreetMap extract](https://api.openstreetmap.org/api/0.6/map?bbox=45.418,35.551,45.442,35.568), © OpenStreetMap contributors (ODbL), plus the Overture Maps building release 2026-12-16.0 (ODbL). Terrain is resampled from the regional Mapzen/AWS DEM already bundled with the game. A City Star place reference is identified approximately from the user photographs and the public mall address opposite the library. All geometry data is bundled, so no other API keys are required.
+
+Reproducible converter: `scripts/convert_salim.py` (OSM XML + clipped Overture GeoJSON). CPU regression check: `node scripts/test_salim.mjs`.
 
 ## v0.8 — Kanari Road reconstruction
 
