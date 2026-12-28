@@ -1,6 +1,6 @@
 # Kurdistan Life — ژیانی کوردستان
 
-Graphics realism update **v0.5** browser driving game, set around Shari Jwan / Grand Millennium Hotel in Sulaymaniyah, Iraqi Kurdistan. Built as an independent Three.js + Vite static website.
+Named destinations and graphics update **v0.6** browser driving game, set around Shari Jwan / Grand Millennium Hotel in Sulaymaniyah, Iraqi Kurdistan. Built as an independent Three.js + Vite static website.
 
 ## Run locally
 
@@ -29,6 +29,7 @@ The app includes a Render Blueprint (`render.yaml`) if you prefer that workflow.
 - Desktop: WASD / arrow keys, Space to brake, C to switch camera, R to reset, M for weather, Escape to pause.
 - Mobile: press and hold steering and accelerator/brake buttons; drag the 3D scene to look around. Landscape recommended.
 - Camera button: chase, hood, aerial. Weather icon: clear, rain, night. Sound button enables synthesized engine audio.
+- Places: open **Places** on the minimap, choose from the 243 named OSM locations, search in Sorani or English, filter by category, and choose Navigate. The navigation target is the nearest reachable road, not a building interior. Selecting a GPS destination replaces any active delivery.
 - Delivery missions: start a job, follow the lime route on the minimap, slow to a stop inside the destination marker.
 - Fuel: use the fuel button to refill for 10,000 IQD. Credits and fuel are saved locally, not online.
 - English / Kurdish Sorani toggle. The translation is a first pass.
@@ -67,3 +68,9 @@ See [ASSET_CREDITS.md](ASSET_CREDITS.md) for exact sources and license details. 
 ## Performance
 
 The static game loads its bundled map data once and uses instanced architectural scenery, compressed GLB vehicles, and lightweight photographic textures. A WebGL-capable browser is required. For slow devices, choose Low graphics quality in the pause menu. No multiplayer or backend in this first version.
+
+## Named locations (v0.6)
+
+The bundled `public/data/places.json` is an ODbL OpenStreetMap derivative, extracted from the same Shari Jwan OSM snapshot as the driving map, with 243 records inside the playable bounds (71 explicit `name:ckb` values). Reproduce using `python scripts/convert_places.py hotel.osm`. Exact stored map coordinates are retained; names and category tags may be incomplete or outdated. The 3D signs are original approximations of storefront signage, not verified business photographs. Signs on neighbouring inferred buildings and freestanding references are not assertions of actual storefront positions. Every record is accessible in the map and searchable list.
+
+Test with `node scripts/test_places.mjs`.
