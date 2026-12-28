@@ -58,13 +58,13 @@ export function buildRoadSurfaces(city,{quad,disk,meshFrom}){
   }
   chain+=s.length;
  }
- const pavingMat=new T.MeshStandardMaterial({map:pavers(),color:0xe2d5c8,roughness:.96});pavingMat.userData.uvMetres=2.1;
+ const pavingMat=new T.MeshStandardMaterial({map:city.assets.brickPaving||pavers(),normalMap:city.assets.brickNormal||null,normalScale:new T.Vector2(.25,.25),color:0xf0e7dc,roughness:.96});pavingMat.userData.uvMetres=2.1;
  const concrete=new T.MeshStandardMaterial({map:city.assets.paving||city.assets.concrete,color:0xd0c6b7,roughness:.94});concrete.userData.uvMetres=3.3;
  const curbMat=new T.MeshStandardMaterial({map:city.assets.concrete,color:0xbdb8ac,roughness:.96});curbMat.userData.uvMetres=3.5;
- city.roadMaterial=new T.MeshStandardMaterial({map:city.assets.asphalt,normalMap:city.assets.asphaltNormal,normalScale:new T.Vector2(.23,.23),roughness:.94,color:0xbab7b4});city.roadMaterial.userData.uvMetres=7.2;
+ city.roadMaterial=new T.MeshStandardMaterial({map:city.assets.patchRoad||city.assets.asphalt,normalMap:city.assets.patchNormal||city.assets.asphaltNormal,roughnessMap:city.assets.patchRough||null,normalScale:new T.Vector2(.32,.32),roughness:.94,color:0xd0cdc6});city.roadMaterial.userData.uvMetres=3.4;
  const repair=new T.MeshStandardMaterial({map:city.assets.asphalt,color:0x90918f,roughness:.95});repair.userData.uvMetres=5;
  meshFrom(city.scene,asphalt,city.roadMaterial);meshFrom(city.scene,paving,pavingMat);meshFrom(city.scene,plain,concrete);meshFrom(city.scene,curb,curbMat);meshFrom(city.scene,risers,curbMat);
- meshFrom(city.scene,gutter,mat(0x4b4a46));meshFrom(city.scene,patches,repair);meshFrom(city.scene,white,mat(0xd7d3bc));meshFrom(city.scene,yellow,mat(0xd1b05a));meshFrom(city.scene,verges,mat(0x849463));
+ meshFrom(city.scene,gutter,mat(0x4b4a46));meshFrom(city.scene,patches,repair);meshFrom(city.scene,white,mat(0xd7d3bc));meshFrom(city.scene,yellow,mat(0xd1b05a));const grass=new T.MeshStandardMaterial({map:city.assets.grass||city.assets.ground||null,color:city.assets.grass?0xd5ddbe:0x899768,roughness:1});grass.userData.uvMetres=2.5;meshFrom(city.scene,verges,grass);
  city.roadStats=stats;
 }
 export function buildStreetDetails(city,{instance,meshFrom}){
@@ -136,7 +136,7 @@ export function buildStreetDetails(city,{instance,meshFrom}){
    if(decorated.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<8))continue;decorated.push(p);
    const {x,z}=p;
    if(hotelTrees%3===0)lamp(p,s,side,false);
-   else{const h=3.1+random()*1.2;b('trees',x,z,h/2,.18,h,.18,0x75654e);for(let k=0;k<4;k++){const a=k*1.57;b('treeCrowns',x+Math.cos(a)*.48,z+Math.sin(a)*.48,h+.35+(k===1?.55:0),1.5,2.3,1.65,[0x456943,0x657a42,0x6c884a,0x566e3e][k])}}
+   else{const h=3.1+random()*1.2;if(city.addTree(x,z,h+1.5,hotelTrees%5===0?'cypress':'broadleaf')){hotelTrees++;continue}b('trees',x,z,h/2,.18,h,.18,0x75654e);for(let k=0;k<4;k++){const a=k*1.57;b('treeCrowns',x+Math.cos(a)*.48,z+Math.sin(a)*.48,h+.35+(k===1?.55:0),1.5,2.3,1.65,[0x456943,0x657a42,0x6c884a,0x566e3e][k])}}
    hotelTrees++;
   }
   if(s.big||hotel||s.type==='service'||s.length<15)continue;

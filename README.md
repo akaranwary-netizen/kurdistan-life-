@@ -1,6 +1,6 @@
 # Kurdistan Life — ژیانی کوردستان
 
-Street realism update **v0.4** browser driving game, set around Shari Jwan / Grand Millennium Hotel in Sulaymaniyah, Iraqi Kurdistan. Built as an independent Three.js + Vite static website.
+Graphics realism update **v0.5** browser driving game, set around Shari Jwan / Grand Millennium Hotel in Sulaymaniyah, Iraqi Kurdistan. Built as an independent Three.js + Vite static website.
 
 ## Run locally
 
@@ -50,6 +50,19 @@ Terrain Tiles accessed 2026-12-27, [Mapzen / AWS](https://registry.opendata.aws/
 - The combined street metadata, `public/data/street-details.json`, is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) with attribution to [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and [Mapillary](https://www.mapillary.com/). See [Mapillary data licensing](https://help.mapillary.com/hc/en-us/articles/115001770409-Licenses) and `scripts/convert_street_details.py`. Original street-view images are not bundled; see the reference credits.
 - The API was used only as a development data source. No access token or third-party API request is present in the deployed app. It works from local bundled data.
 - Geometry and route regression check: `node scripts/test_streets.mjs` (CPU-only; does not test the WebGL renderer).
+
+## v0.5 graphics realism
+
+The Shari Jwan hotel district remains the playable focus. The geography and existing missions are unchanged. This update adds:
+
+- Three new CC0 vehicle meshes (SUV, pickup and executive saloon), used as traffic and parked vehicles. A vehicle selector allows the player to switch between the original rigged saloon and the SUV, pickup or executive saloon. The SUV defaults to a more detailed version of the source model. The original saloon retains animated wheels and steering; the new static vehicle meshes can be driven by the simulator but their wheels are not independently rigged.
+- Alpha-tested foliage using the Poly Haven leaf/branch atlas on original 3D branching models, smaller shrubs, an imported cypress model, and a distant-tree impostor rendered from Poly Haven's full-resolution tree model. The large original asset is not included in the game.
+- Photographic gravel and brick-paver surfaces, and ambientCG road material with normal and roughness maps. The asphalt is unmarked, with lane markings added separately from road profiles. The existing OSM geometry and Mapillary feature locations remain unchanged.
+- Physical glazing, sills, balcony rails, air-conditioning units and trim on selected mapped building footprints near the hotel. Architectural styling and parking/landscaping placement remain illustrative; this is not an exact photographic or surveyed reconstruction.
+- Local real-time sunlight and shadows in Balanced and High graphics; Low uses the simpler baked/contact shadows. The shadow map follows the player, updates intermittently, and turns off in rain/night. Balanced mode can also fall back to simpler shadows if frame rate stays low after reducing resolution. Tree tiles, model simplification, texture compression and adaptive pixel ratio limit the mobile rendering cost.
+- CPU model + scene regression: `node scripts/test_graphics.mjs`. Decodes seven actual bundled GLBs using the same Three.js Meshopt loader, checks geometry/placement, starts deliveries and simulates driving. This is a CPU check, not an iPhone frame-rate or WebGL test.
+
+See [ASSET_CREDITS.md](ASSET_CREDITS.md) for exact sources and license details. All new assets are local; no additional API token is needed.
 
 ## Performance
 
