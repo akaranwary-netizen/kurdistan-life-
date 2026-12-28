@@ -36,3 +36,9 @@ The following asset sources are CC0 1.0; original source pages identify the lice
 - **[Asphalt 033](https://ambientcg.com/view?id=Asphalt033)** — ambientCG. CC0 color, normal GL and roughness maps. [ambientCG license](https://docs.ambientcg.com/license/).
 
 All asset sources are local bundled copies accessed on 2026-12-28. No street-view photograph or API credential is included. New near-tree geometry, physical building details, parking and vehicle placement are illustrative original game content; buildings and traffic are not exact replicas of real structures/vehicles.
+
+## Real architecture update (v0.7)
+
+- **Overture Maps Foundation Buildings**, release 2026-12-16.0 — [source / license](https://docs.overturemaps.org/attribution/), ODbL 1.0, including Global ML Building Footprints licensed by Microsoft and © OpenStreetMap contributors. The ODbL local derivative is `public/data/overture-buildings.json`.
+- [Brick Wall 13](https://polyhaven.com/a/brick_wall_13) and [Plaster Brick 01](https://polyhaven.com/a/plaster_brick_01) — Poly Haven, CC0 1.0. Diffuse maps resized to 512 pixels, used in original façade textures.
+- Bakhtiari / Shari Jwan vernacular: original façade designs informed by the Mapillary references listed above and public images of local two-story residential and commercial buildings (e.g. [Bakhtiari residential architecture](https://paya-realestate.com/en/search/properties/for-sale-rent-dailyrent/Sulaymaniyah/Bakhtiari/House)). No street-view photographs are embedded or directly reproduced. Exact façade appearances and all added building heights are estimated, not measured.

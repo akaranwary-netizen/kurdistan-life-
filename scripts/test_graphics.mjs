@@ -23,9 +23,10 @@ for(const [key,name] of Object.entries(modelPaths)){
 for(const key of ['concrete','asphalt','asphaltNormal','concreteNormal','paving','treeLeaves','treeBark','treeImpostor','ground','patchRoad','patchNormal','patchRough','brickPaving','brickNormal']){const t=new T.Texture({width:512,height:512});t.wrapS=t.wrapT=T.RepeatWrapping;assets[key]=t}
 const dataDir=new URL('../public/data/',import.meta.url);
 const data=JSON.parse(fs.readFileSync(new URL('shari-jwan.json',dataDir)));data.streetDetails=JSON.parse(fs.readFileSync(new URL('street-details.json',dataDir)));data.backdrop=JSON.parse(fs.readFileSync(new URL('sulaymaniyah.json',dataDir)));
+data.overtureBuildings=JSON.parse(fs.readFileSync(new URL('overture-buildings.json',dataDir)));data.places=JSON.parse(fs.readFileSync(new URL('places.json',dataDir)));
 const scene=new T.Scene(),city=new City(data,scene,assets),player=new Driving(city),traffic=new Traffic(city,20);
 const camera=new T.PerspectiveCamera(62,390/844,.15,16000);camera.position.set(player.x+4,city.heightAt(player.x,player.z)+5,player.z+7);
-city.updateVegetation(camera,1);
+city.updateVegetation(camera,1);city.updateArchitecture(camera,1);
 let tris=0,bad=0,visibleTris=0;
 scene.traverse(o=>{if(!o.isMesh)return;const p=o.geometry.attributes.position;
  for(let i=0;i<p.count;i++)if(![p.getX(i),p.getY(i),p.getZ(i)].every(Number.isFinite)){bad++;break}

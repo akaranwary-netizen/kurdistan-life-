@@ -6,6 +6,7 @@ const fake=()=>new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRa
 global.document={createElement:()=>({width:512,height:512,getContext:()=>fake()})};
 const dir=new URL('../public/data/',import.meta.url);
 const data=JSON.parse(fs.readFileSync(new URL('shari-jwan.json',dir)));data.streetDetails=JSON.parse(fs.readFileSync(new URL('street-details.json',dir)));data.backdrop=JSON.parse(fs.readFileSync(new URL('sulaymaniyah.json',dir)));
+data.overtureBuildings=JSON.parse(fs.readFileSync(new URL('overture-buildings.json',dir)));data.places=JSON.parse(fs.readFileSync(new URL('places.json',dir)));
 const scene=new T.Scene();const assetTex=()=>{const t=new T.Texture({width:512,height:512});t.wrapS=t.wrapT=T.RepeatWrapping;return t};
 const assets={concrete:assetTex(),asphalt:assetTex(),asphaltNormal:assetTex(),concreteNormal:assetTex(),paving:assetTex()};const city=new City(data,scene,assets);
 const player=new Driving(city),traffic=new Traffic(city,16);

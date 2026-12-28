@@ -1,6 +1,6 @@
 # Kurdistan Life — ژیانی کوردستان
 
-Named destinations and graphics update **v0.6** browser driving game, set around Shari Jwan / Grand Millennium Hotel in Sulaymaniyah, Iraqi Kurdistan. Built as an independent Three.js + Vite static website.
+Real building footprints and architecture update **v0.7** browser driving game, set around Shari Jwan / Grand Millennium Hotel in Sulaymaniyah, Iraqi Kurdistan. Built as an independent Three.js + Vite static website.
 
 ## Run locally
 
@@ -74,3 +74,20 @@ The static game loads its bundled map data once and uses instanced architectural
 The bundled `public/data/places.json` is an ODbL OpenStreetMap derivative, extracted from the same Shari Jwan OSM snapshot as the driving map, with 243 records inside the playable bounds (71 explicit `name:ckb` values). Reproduce using `python scripts/convert_places.py hotel.osm`. Exact stored map coordinates are retained; names and category tags may be incomplete or outdated. The 3D signs are original approximations of storefront signage, not verified business photographs. Signs on neighbouring inferred buildings and freestanding references are not assertions of actual storefront positions. Every record is accessible in the map and searchable list.
 
 Test with `node scripts/test_places.mjs`.
+
+## Real building footprint update (v0.7)
+
+The 1.13 × 1.10 km playable district now uses 135 existing OpenStreetMap footprints and 1,682 additional Overture Maps footprints (1,817 mapped outlines, plus the hand-built landmark). 1,895 Overture building records were extracted from release **2026-12-16.0** using the bounding box `45.3999091,35.5668557,45.4123889,35.5767371`. Existing OSM footprints and the hotel were preserved; 138 overlapping parts, 53 outside-centre records, 21 road-conflicting parts and one out-of-size part were excluded. 1,679 additions originate with Microsoft Global ML Buildings and 3 with OSM. The building database derivative is ODbL 1.0: [Overture licensing and attribution](https://docs.overturemaps.org/attribution/) · [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). The upstream geometry is satellite/OSM derived, not a ground survey. The added records have no usable height/floor metadata, so all 1,682 new heights are explicitly estimated. Shop/house appearance, paint, windows, awnings, balconies, gates, signage attachment and roof details are original approximations inspired by local street imagery; they do not reproduce each actual façade. All 243 named GPS destinations remain. No additional runtime API key is needed.
+
+The 8-theme facade atlas uses CC0 photoscanned wall materials and original window/storefront imagery. Spatially batched 3D relief and roof details are culled by camera distance to preserve mobile performance. If the new data is unavailable, the earlier procedural fallback remains.
+
+Regenerate with:
+
+```sh
+pip install overturemaps shapely
+overturemaps download --release 2026-12-16.0 --bbox=45.3999091,35.5668557,45.4123889,35.5767371 --type=building -f geojson -o buildings.geojson
+python scripts/convert_overture.py buildings.geojson
+node scripts/test_places.mjs
+node scripts/test_streets.mjs
+node scripts/test_graphics.mjs
+```

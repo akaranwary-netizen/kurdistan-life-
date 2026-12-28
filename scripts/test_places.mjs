@@ -6,8 +6,12 @@ import {routeToPlace,matches,placeName,categoryOf,categories} from '../src/place
 const fake=()=>new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}}),measureText:s=>({width:s.length*12})},{get:(t,k)=>k in t?t[k]:()=>{}});
 global.document={createElement:()=>({width:512,height:512,getContext:()=>fake()})};
 const read=name=>JSON.parse(fs.readFileSync(new URL('../public/data/'+name+'.json',import.meta.url)));
-const data=read('shari-jwan');data.streetDetails=read('street-details');data.backdrop=read('sulaymaniyah');data.places=read('places');
+const data=read('shari-jwan');data.streetDetails=read('street-details');data.backdrop=read('sulaymaniyah');data.places=read('places');data.overtureBuildings=read('overture-buildings');
 const city=new City(data,new T.Scene(),{});
+assert.equal(city.buildingStats.overture,1682);
+assert.equal(city.buildingStats.total,1817);
+assert.equal(city.syntheticCount,0);
+assert.equal(city.architectureStats.palettes,8);
 assert.equal(city.places.length,243);
 assert.equal(new Set(city.places.map(p=>p.id)).size,243);
 assert.equal(city.places.filter(p=>p.ckb).length,71);
