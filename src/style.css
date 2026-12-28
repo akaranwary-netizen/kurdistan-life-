@@ -13,3 +13,4 @@
 }
 
 .terrain-attribution{position:absolute;bottom:5px;left:8px;font-size:9px;color:white;background:#101a1aaa;padding:2px 4px;text-decoration:none;border-radius:3px;pointer-events:auto}
+.street-attribution{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-size:9px;color:white;background:#101a1aaa;padding:2px 4px;text-decoration:none;border-radius:3px;pointer-events:auto}

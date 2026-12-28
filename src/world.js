@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {Terrain} from './terrain.js';
 import {buildHotel} from './landmark.js';
+import {buildRoadSurfaces,buildStreetDetails} from './streets.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -23,23 +24,32 @@ function disk(p,x,z,r,y){const rings=Math.max(1,Math.ceil(r/4)),n=r>6?14:10;for(
 function meshFrom(scene,positions,mat){if(!positions.length)return;const g=new T.BufferGeometry();const heights=scene.userData.groundHeight;if(heights)for(let i=0;i<positions.length;i+=3)positions[i+1]+=heights(positions[i],positions[i+2]);g.setAttribute('position',new T.Float32BufferAttribute(positions,3));if(mat.map){const uv=[];for(let i=0;i<positions.length;i+=3)uv.push(positions[i]/(mat.userData.uvMetres||8),positions[i+2]/(mat.userData.uvMetres||8));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))}g.computeVertexNormals();const m=new T.Mesh(g,mat);mat.side=T.DoubleSide;scene.add(m);return m}
 function instance(scene,geom,mat,objects){if(!objects.length)return null;const mesh=new T.InstancedMesh(geom,mat,objects.length),dummy=new T.Object3D();objects.forEach((o,i)=>{dummy.position.set(o.x,o.y+(scene.userData.groundHeight?.(o.x,o.z)||0),o.z);dummy.rotation.set(o.rx||0,o.rot||0,o.rz||0);dummy.scale.set(o.w||1,o.h||1,o.d||1);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);if(o.c)mesh.setColorAt(i,new T.Color(o.c))});mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;scene.add(mesh);return mesh}
 export class City {
- constructor(data,scene,assets={}){this.assets=assets;this.data=data;this.scene=scene;this.segments=[];this.roadGrid=new Grid();this.buildings=new Grid();this.graph=new Map();this.nodes=[];this.roads=data.roads;this.bounds=data.bounds;this.mapBuildings=[];this.terrain=data.terrain?new Terrain(data.terrain,scene):null;scene.userData.groundHeight=(x,z)=>this.heightAt(x,z);this.makeRoads();this.makeLandscape();this.makeBuildings();buildHotel(this);this.makeDetails();this.makeGarden();this.makeBackdrop(data.backdrop)}
+ constructor(data,scene,assets={}){this.assets=assets;this.data=data;this.scene=scene;this.segments=[];this.roadGrid=new Grid();this.buildings=new Grid();this.graph=new Map();this.nodes=[];this.roads=data.roads;this.bounds=data.bounds;this.mapBuildings=[];this.terrain=data.terrain?new Terrain(data.terrain,scene):null;scene.userData.groundHeight=(x,z)=>this.heightAt(x,z);this.makeRoads();this.makeLandscape();this.makeBuildings();buildHotel(this);this.makeDetails();buildStreetDetails(this,{instance,meshFrom});this.makeGarden();this.makeBackdrop(data.backdrop)}
  heightAt(x,z){return this.terrain?.height(x,z)||0}
  roadY(x,z){return this.heightAt(x,z)+.22}
  nearest(x,z,limit=120){let result=null;for(const s of this.roadGrid.near(x,z,limit)){const q=closest(x,z,s);if(!result||q.d<result.d)result=q}return result}
  node(p){const k=p.join(',');if(!this.graph.has(k)){this.graph.set(k,{p,links:[],key:k});this.nodes.push(this.graph.get(k))}return this.graph.get(k)}
- makeRoads(){const curb=[],roads=[],stripes=[],edges=[];for(const road of this.roads){const [name,ku,type,w,pts,id]=road;const big=['primary','secondary','tertiary','trunk'].includes(type);for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],length=dist(a,b);if(length<.2)continue;const s={a,b,length,w,name,ku,type,big,id};this.segments.push(s);this.roadGrid.add(s,Math.min(a[0],b[0])-w,Math.min(a[1],b[1])-w,Math.max(a[0],b[0])+w,Math.max(a[1],b[1])+w);const na=this.node(a),nb=this.node(b);na.links.push({to:nb,length});nb.links.push({to:na,length});quad(curb,...a,...b,w+3.2,.13);quad(roads,...a,...b,w,.22);disk(curb,...a,(w+3.2)/2,.13);disk(roads,...a,w/2,.22);if(i===pts.length-1){disk(curb,...b,(w+3.2)/2,.13);disk(roads,...b,w/2,.22)}
- if((big||id==='734010292'||id==='734011825'||id==='734011826'||id==='318952417')&&length>4){const dx=(b[0]-a[0])/length,dz=(b[1]-a[1])/length;for(let d=1.5;big&&d<length-1;d+=10){const end=Math.min(d+3.3,length-1);if(end>d)quad(stripes,a[0]+dx*d,a[1]+dz*d,a[0]+dx*end,a[1]+dz*end,.115,.239)}for(const side of [-1,1]){const ox=-dz*(w/2-.37)*side,oz=dx*(w/2-.37)*side;quad(edges,a[0]+ox,a[1]+oz,b[0]+ox,b[1]+oz,.09,.237)}}}}
- const fallback=texture((c,w,h)=>{c.fillStyle='#6d706b';c.fillRect(0,0,w,h);for(let i=0;i<6500;i++){const v=75+Math.floor(rng()*55);c.fillStyle='rgba('+v+','+(v+2)+','+(v+3)+',.30)';c.fillRect(rng()*w,rng()*h,1+rng(),1+rng())}},128,128);fallback.wrapS=fallback.wrapT=T.RepeatWrapping;
- const pavement=new T.MeshStandardMaterial({map:this.assets.concrete||null,color:0xc4c0b5,roughness:.96});pavement.userData.uvMetres=4.4;
- this.roadMaterial=new T.MeshStandardMaterial({map:this.assets.asphalt||fallback,normalMap:this.assets.asphaltNormal||null,normalScale:new T.Vector2(.46,.46),roughness:.94,color:0xdbd6ce});this.roadMaterial.userData.uvMetres=5;
- meshFrom(this.scene,curb,pavement);meshFrom(this.scene,roads,this.roadMaterial);meshFrom(this.scene,stripes,material(0xe9dfc8));meshFrom(this.scene,edges,material(0xcacdc6));
-
+ makeRoads(){
+ const profiles=this.data.streetDetails?.roadProfiles||{};
+ for(const road of this.roads){
+  const [name,ku,type,defaultW,pts,id]=road,profile=profiles[id]||{};
+  const big=['primary','secondary','tertiary','trunk'].includes(type);
+  const oneway=profile.oneway==='yes'?1:profile.oneway==='-1'?-1:0;
+  const lanes=clamp(parseInt(profile.lanes)||((big||profile.lane_markings==='yes')?2:oneway?1:2),1,5);
+  const explicitWidth=parseFloat(profile.width);const w=Number.isFinite(explicitWidth)&&explicitWidth>=3&&explicitWidth<=22?explicitWidth:profile.lanes?Math.max(defaultW,lanes*3.15):defaultW;
+  const marked=profile.lane_markings!=='no'&&(big||profile.lane_markings==='yes'||parseInt(profile.lanes)>1);
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],length=dist(a,b);if(length<.2)continue;
+    const s={a,b,length,w,name,ku,type,big,id,profile,oneway,lanes,marked};this.segments.push(s);
+    this.roadGrid.add(s,Math.min(a[0],b[0])-w,Math.min(a[1],b[1])-w,Math.max(a[0],b[0])+w,Math.max(a[1],b[1])+w);
+    const na=this.node(a),nb=this.node(b);if(oneway!==-1)na.links.push({to:nb,length});if(oneway!==1)nb.links.push({to:na,length});
+  }
+ }
+ buildRoadSurfaces(this,{quad,disk,meshFrom});
  // Find a central stretch of Salim Street; spawn heading along its actual alignment.
  const candidates=this.segments.filter(s=>s.name==='Salim Street'&&s.length>18&&Math.abs((s.a[0]+s.b[0])/2)<620&&Math.abs((s.a[1]+s.b[1])/2)<560);
  const s=(candidates.length?candidates:this.segments.filter(s=>s.big)).sort((a,b)=>Math.hypot((a.a[0]+a.b[0])/2,(a.a[1]+a.b[1])/2)-Math.hypot((b.a[0]+b.b[0])/2,(b.a[1]+b.b[1])/2))[0];
  const approach=this.data.landmark&&this.segments.filter(q=>q.id==='734010292'&&q.length>18).sort((a,b)=>Math.abs(Math.hypot((a.a[0]+a.b[0])/2-this.data.landmark.x,(a.a[1]+a.b[1])/2-this.data.landmark.z)-270)-Math.abs(Math.hypot((b.a[0]+b.b[0])/2-this.data.landmark.x,(b.a[1]+b.b[1])/2-this.data.landmark.z)-270))[0];
- const start=approach||s;const h=angle(start.a,start.b);this.spawn={x:(start.a[0]+start.b[0])/2+Math.cos(h)*start.w*.22,z:(start.a[1]+start.b[1])/2+Math.sin(h)*start.w*.22,h};
+ const start=approach||s;const h=angle(start.a,start.b)+(start.oneway===-1?Math.PI:0);this.spawn={x:(start.a[0]+start.b[0])/2+Math.cos(h)*start.w*.22,z:(start.a[1]+start.b[1])/2+Math.sin(h)*start.w*.22,h};
  this.bigSegments=this.segments.filter(s=>s.big&&s.length>14&&s.a[0]>this.bounds[0]+20&&s.a[0]<this.bounds[2]-20&&s.a[1]>this.bounds[1]+20&&s.a[1]<this.bounds[3]-20);
  }
  makeLandscape(){
@@ -126,7 +136,7 @@ export class City {
   if(!near||near.d<near.s.w/2+7.9||near.d>46)continue;
   if(this.data.landmark&&Math.hypot(px-this.data.landmark.x,pz-this.data.landmark.z)<225)continue;const w=7+rng()*10,d=8+rng()*7;if(this.collides(px,pz,Math.max(w,d)*.72+1))continue;
   let safe=true;for(const s of this.roadGrid.near(px,pz,26)){if(closest(px,pz,s).d<s.w/2+Math.hypot(w,d)/2+1.5){safe=false;break}}if(!safe)continue;
-  const tall=near.s.big&&rng()<.10,floors=tall?5+Math.floor(rng()*3):2+Math.floor(rng()*3),h=floors*3.15,c=colors[Math.floor(rng()*colors.length)],style=tall?(rng()<.4?'glass':'stone'):(near.s.big&&rng()<.65?'shops':styles[Math.floor(rng()*3)]),key=style+floors;
+  const tall=near.s.big&&rng()<.10,floors=tall?5+Math.floor(rng()*3):near.s.big?2+Math.floor(rng()*3):1+Math.floor(rng()*3),h=floors*3.15,c=colors[Math.floor(rng()*colors.length)],style=tall?(rng()<.4?'glass':'stone'):(near.s.big&&rng()<.65?'shops':styles[Math.floor(rng()*3)]),key=style+floors;
   if(!groups.has(key))groups.set(key,{style,floors,blocks:[]});groups.get(key).blocks.push({x:px,y:h/2+.08,z:pz,w,h,d,c});count++;
   roofs.push({x:px,y:h+.22,z:pz,w:w+.22,h:.3,d:d+.22,c:0xc8c0ae});
   for(const side of [-1,1]){
@@ -145,7 +155,7 @@ export class City {
  this.shadowMaterial=new T.MeshBasicMaterial({color:0x1c2d39,transparent:true,opacity:.21,depthWrite:false,side:T.DoubleSide});meshFrom(this.scene,shadowPositions,this.shadowMaterial).renderOrder=1;
  this.syntheticCount=count;
  }
- makeDetails(){const trunks=[],crowns=[],poles=[],lights=[],bushes=[],planters=[],used=new Grid();for(const s of this.bigSegments){if(s.length<16)continue;const dx=(s.b[0]-s.a[0])/s.length,dz=(s.b[1]-s.a[1])/s.length;for(let t=8;t<s.length-3;t+=22){const side=rng()<.5?1:-1,x=s.a[0]+dx*t-dz*(s.w/2+2.5)*side,z=s.a[1]+dz*t+dx*(s.w/2+2.5)*side;let near=this.nearest(x,z,20);if(this.data.landmark&&Math.hypot(x-this.data.landmark.x,z-this.data.landmark.z)<155||!near||near.d<near.s.w/2+.8||this.collides(x,z,1.5)||[...used.near(x,z,8)].some(o=>Math.hypot(o.x-x,o.z-z)<10))continue;used.add({x,z},x,z,x,z);if(rng()<.52){const h=4+rng()*2;planters.push({x,y:.12,z,w:1.55,h:.24,d:1.55,c:0xb8b0a0});trunks.push({x,y:h/2,z,w:.22,h,d:.22,c:0x755b38});crowns.push({x,y:h,z,w:2.5,h:3.3,d:2.5,c:rng()<.5?0x647f4a:0x527643});for(let i=0;i<5;i++){const a=rng()*6.283,r=.45+rng()*1.2;crowns.push({x:x+Math.cos(a)*r,y:h+(rng()-.5)*1.7,z:z+Math.sin(a)*r,w:1.3+rng()*1.3,h:1.1+rng()*1.8,d:1.3+rng()*1.3,c:[0x506b35,0x637b42,0x80904a,0x50683b][i%4]});}}else{poles.push({x,y:3.8,z,w:.13,h:7.6,d:.13,c:0x5d615d});lights.push({x:x+dz*.7*side,y:7.55,z:z-dx*.7*side,w:1.2,h:.22,d:.38,rot:Math.atan2(dx,dz),c:0xd0c9aa})}}}
+ makeDetails(){const trunks=[],crowns=[],poles=[],lights=[],bushes=[],planters=[],used=new Grid();for(const s of this.bigSegments){if(s.length<16)continue;const dx=(s.b[0]-s.a[0])/s.length,dz=(s.b[1]-s.a[1])/s.length;for(let t=8;t<s.length-3;t+=22){const side=rng()<.5?1:-1,x=s.a[0]+dx*t-dz*(s.w/2+2.5)*side,z=s.a[1]+dz*t+dx*(s.w/2+2.5)*side;let near=this.nearest(x,z,20);if(this.data.landmark&&Math.hypot(x-this.data.landmark.x,z-this.data.landmark.z)<155||!near||near.d<near.s.w/2+.8||this.collides(x,z,1.5)||[...used.near(x,z,8)].some(o=>Math.hypot(o.x-x,o.z-z)<10))continue;used.add({x,z},x,z,x,z);if(rng()<.52){const h=4+rng()*2;planters.push({x,y:.12,z,w:1.55,h:.24,d:1.55,c:0xb8b0a0});trunks.push({x,y:h/2,z,w:.22,h,d:.22,c:0x755b38});crowns.push({x,y:h,z,w:2.5,h:3.3,d:2.5,c:rng()<.5?0x647f4a:0x527643});for(let i=0;i<5;i++){const a=rng()*6.283,r=.45+rng()*1.2;crowns.push({x:x+Math.cos(a)*r,y:h+(rng()-.5)*1.7,z:z+Math.sin(a)*r,w:1.3+rng()*1.3,h:1.1+rng()*1.8,d:1.3+rng()*1.3,c:[0x506b35,0x637b42,0x80904a,0x50683b][i%4]});}}else if(!this.data.streetDetails){poles.push({x,y:3.8,z,w:.13,h:7.6,d:.13,c:0x5d615d});lights.push({x:x+dz*.7*side,y:7.55,z:z-dx*.7*side,w:1.2,h:.22,d:.38,rot:Math.atan2(dx,dz),c:0xd0c9aa})}}}
  instance(this.scene,new T.BoxGeometry(1,1,1),material(0xffffff),planters);instance(this.scene,new T.CylinderGeometry(.5,.7,1,9),material(0xffffff),trunks);const leafTex=texture((c,W,H)=>{
  const r=seeded(92381);c.clearRect(0,0,W,H);
  for(let k=0;k<1250;k++){const a=r()*Math.PI*2,rr=Math.sqrt(r())*(.78+.18*Math.sin(a*7)+.07*Math.sin(a*13)),x=W/2+Math.cos(a)*rr*W*.47,y=H/2+Math.sin(a)*rr*H*.47;const hue=91+Math.floor(r()*24),light=29+Math.floor(r()*29);c.fillStyle='hsl('+hue+' 32% '+light+'%)';c.beginPath();c.ellipse(x,y,1.5+r()*5,1.2+r()*3,a,0,Math.PI*2);c.fill()}
@@ -171,5 +181,5 @@ export class City {
  }
  nearestNode(x,z){let best=null,d=Infinity;for(const n of this.nodes){const q=Math.hypot(x-n.p[0],z-n.p[1]);if(q<d){d=q;best=n}}return best}
  route(start,end){if(!start||!end)return [];const score=new Map([[start.key,0]]),prev=new Map(),queue=[[0,start]],done=new Set();while(queue.length){queue.sort((a,b)=>b[0]-a[0]);const [cost,n]=queue.pop();if(done.has(n.key))continue;done.add(n.key);if(n===end){const route=[n.p];let cur=n;while(cur!==start){cur=prev.get(cur.key);if(!cur)return [];route.push(cur.p)}return route.reverse()}for(const {to,length} of n.links){const next=cost+length;if(next<(score.get(to.key)??Infinity)){score.set(to.key,next);prev.set(to.key,n);queue.push([next,to])}}}return []}
- makeJob(x,z){const start=this.nearestNode(x,z);for(let i=0;i<30;i++){const s=this.bigSegments[Math.floor(rng()*this.bigSegments.length)],end=this.node(s.b),direct=dist([x,z],end.p);if(direct<300||direct>900)continue;const route=this.route(start,end);if(route.length>3){const length=route.slice(1).reduce((n,p,j)=>n+dist(route[j],p),0);if(length<1700)return {end: end.p,route, name:s.name,ku:s.ku,reward:Math.round(length/50)*1000}}}return null}
+ makeJob(x,z){const start=this.nearestNode(x,z);for(let i=0;i<70;i++){const s=this.bigSegments[Math.floor(rng()*this.bigSegments.length)],end=this.node(s.b),direct=dist([x,z],end.p);if(direct<300||direct>900)continue;const route=this.route(start,end);if(route.length>3){const length=route.slice(1).reduce((n,p,j)=>n+dist(route[j],p),0);if(length<1700)return {end: end.p,route, name:s.name,ku:s.ku,reward:Math.round(length/50)*1000}}}return null}
 }

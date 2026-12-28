@@ -27,7 +27,7 @@ export function detailedCar(template,color,detail=true){
  let box=new T.Box3().setFromObject(root),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3());
  const scale=4.67/size.z;root.scale.setScalar(scale);root.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
  const materialCache=new Map();root.traverse(o=>{if(o.isMesh){
-  const old=o.material;let m=materialCache.get(old);if(!m){m=old.clone();m.color.set(detail?0xf1f4f6:color);m.envMapIntensity=detail?1.35:.8;m.roughness=1;m.metalness=1;materialCache.set(old,m)}
+  const old=o.material;let m=materialCache.get(old);if(!m){m=old.clone();m.color.set(detail?0xf1f4f6:color);m.envMapIntensity=detail?1.05:.7;m.roughness=.78;m.metalness=.78;materialCache.set(old,m)}
   o.material=m;o.castShadow=true;o.receiveShadow=true
  }});
  const steer=[root.getObjectByName('FrontLeftSteer'),root.getObjectByName('FrontRightSteer')].filter(Boolean);

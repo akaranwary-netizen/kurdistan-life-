@@ -1,6 +1,6 @@
 # Kurdistan Life — ژیانی کوردستان
 
-Landmark update **v0.3** browser driving game, set around Shari Jwan / Grand Millennium Hotel in Sulaymaniyah, Iraqi Kurdistan. Built as an independent Three.js + Vite static website.
+Street realism update **v0.4** browser driving game, set around Shari Jwan / Grand Millennium Hotel in Sulaymaniyah, Iraqi Kurdistan. Built as an independent Three.js + Vite static website.
 
 ## Run locally
 
@@ -41,6 +41,15 @@ The primary playable district is approximately 1.13 × 1.10 km around Shari Jwan
 **Landmark prototype, not an exact survey.** The hotel uses its mapped position/footprint and approximately 150 m height. Blue glass walls, cream structural ribs, rooftop restaurant, spire, low-rise wings and entrance landscaping are hand-built approximations from photos. Real terrain data is sampled into a finer local driving surface and a coarser 16 km regional heightfield, including hills; road elevations are derived from the DEM, not measured road survey elevations. GPS/map accuracy, road access rules, exact curb placement, uncatalogued buildings, architectural details, landscaping, traffic and interiors are not guaranteed. The road network is local; the city beyond the district is scenic only. No API key or external data request is needed at runtime.
 
 Terrain Tiles accessed 2026-12-27, [Mapzen / AWS](https://registry.opendata.aws/terrain-tiles/), source [attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) and [SRTM](https://www2.jpl.nasa.gov/srtm/). See [ASSET_CREDITS.md](ASSET_CREDITS.md) for graphics assets and architectural reference details.
+
+## v0.4 street realism
+
+- OpenStreetMap road profiles for 240 ways (lane count, width, one-way and marking tags when recorded). The delivery and traffic routing graph observes mapped one-way directions. Lane widths and markings are inferred where tags are missing.
+- New draped asphalt, raised concrete curbs, brick and concrete sidewalks, faded lane paint and road repairs. Unmarked residential roads no longer receive generic main-road lane markings. Sidewalk layout is an approximation except where OSM tags guide it.
+- Local Mapillary object detections accessed 2026-12-28: 2,156 unique detections, 621 selected and deduplicated street features. The renderer places usable points near mapped roads, rejecting off-road, overlapping or obstructed objects. Poles, streetlights, bins, cabinets, signs, signals, crosswalks and markings are original 3D models at estimated positions. Overhead cable connections, furniture details, compound walls, gates, landscaping and inferred buildings are illustrative, not survey-accurate. Signals are visual only; vehicle AI does not implement signal rules.
+- The combined street metadata, `public/data/street-details.json`, is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) with attribution to [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and [Mapillary](https://www.mapillary.com/). See [Mapillary data licensing](https://help.mapillary.com/hc/en-us/articles/115001770409-Licenses) and `scripts/convert_street_details.py`. Original street-view images are not bundled; see the reference credits.
+- The API was used only as a development data source. No access token or third-party API request is present in the deployed app. It works from local bundled data.
+- Geometry and route regression check: `node scripts/test_streets.mjs` (CPU-only; does not test the WebGL renderer).
 
 ## Performance
 
